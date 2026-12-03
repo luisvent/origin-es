@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Esta página cambió de dirección</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<noscript><meta http-equiv="refresh" content="0;url=whats-new.html"></noscript>
+<script>(function () {
+  var m = {"historial-del-combate":"battle-history","las-poke-balls-del-rival":"rival-poke-balls","nuevo":"whats-new","todos-los-ajustes-en-una-pagina":"all-settings-in-one-page","tu-seguidor-a-escala":"follower-to-scale","un-cuarto-inicial-sorpresa":"surprise-starter"};
+  var h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch (x) {}
+  if (h && Object.prototype.hasOwnProperty.call(m, h)) h = m[h];
+  location.replace("whats-new.html" + location.search + (h ? "#" + encodeURIComponent(h) : ""));
+})();</script></head>
+<body><p>Esta página ahora está en whats-new.html.</p></body></html>

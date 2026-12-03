@@ -1,0 +1,1207 @@
+/* Fonts: served from the site itself, licences in fonts/. The fallbacks are sized to the real fonts, so the page doesn't reflow when they arrive. */
+@font-face{font-family:"VT323";src:url(fonts/vt323.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Rubik";src:url(fonts/rubik.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Noto Serif SC";src:url(fonts/noto-serif-sc.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+42,U+54,U+4E2D,U+5357,U+5427,U+5FC3,U+6587,U+6E90,U+8D77,U+91D1,U+96C1,U+98DE}
+@font-face{font-family:"VT323 fallback";src:local("Courier New"),local("Courier");size-adjust:66.7%;ascent-override:120%;descent-override:30%;line-gap-override:0%}
+@font-face{font-family:"Rubik fallback";src:local("Arial"),local("Helvetica"),local("Liberation Sans");font-weight:400 499;size-adjust:103.0%;ascent-override:90.8%;descent-override:24.3%;line-gap-override:0%}
+@font-face{font-family:"Rubik fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Bold"),local("Liberation Sans Bold");font-weight:500 699;size-adjust:101.7%;ascent-override:92.0%;descent-override:24.6%;line-gap-override:0%}
+@font-face{font-family:"Rubik fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Bold"),local("Liberation Sans Bold");font-weight:700 900;size-adjust:106.0%;ascent-override:88.2%;descent-override:23.6%;line-gap-override:0%}
+
+/* Values come from tokens.json. A bare number here is part of one component's own geometry. */
+:root{
+  --outline:var(--border-box) solid var(--ink);
+  --outline-small:var(--border-tile) solid var(--ink);
+  --outline-thin:var(--border-hair) solid var(--ink);
+  --gut-l:max(var(--gutter),env(safe-area-inset-left,0px));
+  --gut-r:max(var(--gutter),env(safe-area-inset-right,0px));
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:calc(var(--nav) + var(--space-8));scroll-padding-bottom:var(--space-64)}
+body{background:var(--bg);color:var(--ink);font:var(--weight-body) var(--fs-body)/1.45 var(--font-body);overflow-x:clip}
+img,video{display:block;image-rendering:pixelated;background:var(--screen)}
+a{color:var(--accent);font-weight:var(--weight-medium)}
+.gut{padding-left:var(--gut-l);padding-right:var(--gut-r)}
+.wrap{max-width:var(--wrap);margin:0 auto}
+section{scroll-margin-top:var(--nav)}
+.hl:has(>.alias-id){position:relative}
+.alias-id{position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;scroll-margin-top:calc(var(--nav) + var(--space-8))}
+[tabindex="-1"]:focus{outline:none}
+h1,h2{font-family:var(--font-display);font-weight:var(--weight-title);line-height:1.04;text-wrap:balance}
+h3{font-family:var(--font-display);font-weight:var(--weight-headline);line-height:1.1;text-wrap:balance}
+em{font-style:normal;color:var(--accent)}
+.kick{font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.09em;color:var(--accent);text-transform:uppercase}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.zh-t{font-family:var(--font-zh);font-weight:500}
+a .zh-t,.nolink .zh-t{white-space:nowrap}
+
+/* Button */
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;font:var(--weight-strong) var(--fs-body)/1 var(--font-body);padding:var(--space-12) var(--space-24);min-height:44px;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);border:var(--outline);box-shadow:var(--shadow);text-align:center}
+.btn:hover{background:var(--accent-deep)}
+.btn:active{box-shadow:none;transform:translate(4px,4px)}
+.btn.s{background:var(--surface);color:var(--ink);font-size:var(--fs-small);padding:var(--space-12) var(--space-12);border:var(--outline-small);box-shadow:none}
+.btn.s:hover{background:var(--surface-2)}
+.btn.s:active{transform:translate(2px,2px)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled,.btn:disabled:hover{background:var(--surface-2);color:var(--ink-dim);border-color:var(--ink-dim);box-shadow:none;cursor:not-allowed;transform:none}
+/* fixed controls: the skip link shows only when focused; the pause control only when clips can autoplay */
+.skip{position:fixed;left:var(--space-8);top:-64px;z-index:calc(var(--z-nav) + 1)}
+.skip:focus{top:var(--space-8)}
+.pause{position:fixed;z-index:var(--z-nav);right:max(var(--space-12),env(safe-area-inset-right));bottom:max(var(--space-12),env(safe-area-inset-bottom));box-shadow:var(--shadow-small)}
+html:not(.motion) .pause,html.calm .pause{display:none}
+@media(hover:hover){html.motion .btn:not(:disabled):hover{transform:translate(-2px,-2px);box-shadow:var(--shadow-lift)}html.motion .btn.s:not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:var(--shadow-small)}}
+html.motion .btn{transition:transform var(--dur-press) var(--ease-out),box-shadow var(--dur-press) var(--ease-out),background-color var(--dur-press) linear}
+html.motion .btn:not(:disabled):active{box-shadow:none;transform:translate(4px,4px);transition-duration:50ms}
+html.motion .btn.s:not(:disabled):active{transform:translate(2px,2px)}
+
+/* Nav */
+.nav{position:fixed;z-index:var(--z-nav);top:0;left:0;right:0;height:var(--nav);display:flex;align-items:center;gap:var(--space-16);background:var(--surface);border-bottom:var(--outline)}
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:calc(-1*var(--border-box));height:var(--border-box);background:var(--accent);transform-origin:left;transform:scaleX(var(--pg,0));pointer-events:none}
+.brand{font:var(--weight-headline) var(--fs-brand)/1 var(--font-display);color:var(--ink);text-decoration:none;white-space:nowrap;flex:none}
+.brand .short{display:none}
+.nav ul{list-style:none;padding:0;display:flex;gap:var(--space-2);margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0;-webkit-overflow-scrolling:touch}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:var(--space-12) var(--space-8);border-radius:var(--radius);font:var(--weight-medium) var(--fs-nav)/1 var(--font-body);color:var(--ink-dim);text-decoration:none;white-space:nowrap}
+.nav a.l:hover{color:var(--ink);background:var(--surface-2)}
+.nav a.l[aria-current]{color:var(--on-accent);background:var(--accent);font-weight:var(--weight-strong)}
+/* GUIDENAV: the Guía entry is red on every page (accent text, 5.5:1 on the bar); the current page keeps the red pill above */
+.nav a.l.gd:not([aria-current]){color:var(--accent)}
+.nav a.l.gd:not([aria-current]):hover{color:var(--accent-deep)}
+@media(max-width:1099px){.brand .full{display:none}.brand .short{display:inline}
+  .brand{padding:var(--space-8) var(--space-6) var(--space-8) 0;box-shadow:2px 0 0 var(--ink)}}   /* a divider after the short name */
+@media(max-width:780px){.nav{gap:var(--space-6)}.nav ul{margin-left:0}}
+
+/* Game frame */
+.frame{border:var(--outline);border-radius:var(--radius);overflow:hidden;background:var(--screen);box-sizing:content-box;width:var(--mw,100%);max-width:100%}
+.frame.small{border:var(--outline-small)}
+.frame.lift{box-shadow:var(--shadow)}
+.frame img,.frame video{width:100%;height:auto}
+.cap{font-size:var(--fs-small);line-height:1.4;color:var(--ink-dim);margin-top:var(--space-8);text-align:center}
+html:not(.js) video[data-src]{display:none}
+html.motion:not(.calm) video[data-v]:not(.wipe video){cursor:pointer}
+
+/* Hero: the stage. One box the wrap wide: the battle loop at its right, flush with its top, the name on a veil of the page's own
+   colour at its left, and the title screen hanging off its bottom right corner. boot.js sets, before the first paint, --hl (the
+   loop's width), --ht (the title screen's), --tw (the name's column, from the stage's inner left edge) and --vs/--ve (where the
+   veil is solid and where it has faded, from the loop's left edge), so the veil only covers the loop's empty left band and both
+   Pokémon stay in view. The rest of the text sits under the stage, beside the hanging title screen. */
+.hero{padding-top:calc(var(--nav) + var(--pad-headline));padding-bottom:0}
+.hero .grid{position:relative}
+.hero h1{font-size:var(--fs-hero)}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);background:var(--bg);border:var(--outline);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.stage>*{grid-area:1/1}
+.stage h1{position:relative;z-index:2;align-self:center;width:var(--tw,42%);padding:var(--space-32) 0 var(--space-32) var(--space-32)}
+.stage h1 .lat{display:block;margin-top:var(--space-12);font:var(--weight-strong) var(--fs-lead)/1.3 var(--font-body);color:var(--ink);text-wrap:balance}
+.hero .loop{--mw:var(--hl,56%);position:relative;justify-self:end;align-self:start;border:0;border-radius:0}
+/* the veil: solid from the stage's left edge to --vs past the loop's left edge, faded by --ve; one layer over the loop's edge, so no seam shows.
+   Where the clips show their controls (reduced motion, data saver) it stops above them, so the play button stays in view. */
+.stage::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:0;width:calc(100% - var(--hl,56%) + var(--ve,40px));pointer-events:none;
+  background:linear-gradient(90deg,var(--bg) calc(100% - var(--ve,40px) + var(--vs,0px)),color-mix(in srgb,var(--bg) 0%,transparent) 100%)}
+html.js:not(.motion) .stage::before,html.calm .stage::before{bottom:var(--space-48)}
+#title-frame{--mw:var(--ht,192px);position:absolute;z-index:3;right:var(--space-24);top:calc(var(--hl,56vw) * .5625 + 3px - var(--ht,256px) * .75 * .38);box-shadow:var(--shadow)}
+#title-frame img{width:100%;height:auto}
+#title-frame video{position:absolute;inset:0;width:100%;height:100%;background:transparent}
+.hero .txt{padding:var(--space-24) calc(var(--ht,256px) + var(--space-24) + var(--space-32)) 0 calc(var(--space-32) + 3px)}
+.hero .sub{font-size:var(--fs-lead);line-height:1.5;max-width:var(--measure)}
+.cta{margin-top:var(--space-24)}
+.pt-ver a{white-space:nowrap}
+.vtag{margin-top:var(--space-6);font:var(--weight-strong) var(--fs-small)/1.4 var(--font-body);color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.join{margin-top:var(--space-8)}
+.join a{display:inline-block;padding:var(--space-6) var(--space-12);border:var(--outline-small);border-left:var(--space-4) solid var(--accent);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:var(--weight-strong) var(--fs-small)/1.4 var(--font-body);text-decoration:none}
+.join a b,.join a span{color:var(--accent)}
+.join a:hover{background:var(--accent);color:var(--on-accent)}
+.join a:hover b,.join a:hover span{color:inherit}
+.unofficial{margin-top:var(--space-16);padding-left:var(--space-12);border-left:var(--space-4) solid var(--accent);font-size:var(--fs-body);line-height:1.45;color:var(--ink);max-width:var(--measure)}
+.unofficial a{color:var(--accent);font-weight:var(--weight-strong)}
+.unofficial p+p{margin-top:var(--space-8)}
+.notice{margin-top:var(--space-16);font-size:var(--fs-small);line-height:1.4;color:var(--ink-dim);max-width:var(--measure)}
+/* one column under 900px, the game first: the loop the wrap wide, the title screen hanging off its bottom right corner, then the text */
+@media(max-width:899px){
+  .stage{display:flex;flex-direction:column;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+  .hero .loop{order:-1;--mw:var(--hl,calc(100vw - 46px));border:var(--outline);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .stage::before{display:none}
+  .stage h1{width:auto;padding:0;margin-top:calc(var(--ht,192px) * .75 * .55 + 6px + var(--space-16))}
+  #title-frame{right:0;top:calc(var(--hl,calc(100vw - 46px)) * .5625 + 6px - var(--ht,192px) * .75 * .45)}
+  .hero .txt{padding:var(--space-16) 0 0}
+}
+
+/* Stats: each one a link to the section it names */
+/* four boxes: two by two, or one row of four when the text column has room (never three and one) */
+.hero .txt{container-type:inline-size;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-12);margin-top:var(--space-24)}
+.stats.n3>:last-child{grid-column:1/-1}
+@container (min-width:600px){.stats.n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:440px){.stats.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.stats.n3>:last-child{grid-column:auto}}
+.stat{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:var(--outline);border-radius:var(--radius);box-shadow:var(--shadow-small);padding:var(--space-8) var(--space-16);min-width:0}
+.stat:hover{background:var(--surface-2)}
+.stats b{font:var(--weight-strong) var(--fs-stat)/1 var(--font-body);color:var(--accent);display:block;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:379px){.stats b{font-size:var(--fs-stat-narrow)}}
+.stat>span{font-size:var(--fs-small);font-weight:var(--weight-body);color:var(--ink-dim)}
+
+/* Section head */
+.sec{padding-top:calc(var(--gap-section) - var(--space-12))}
+.sec>.wrap>:last-child{margin-bottom:0}
+.sec-head{margin-bottom:var(--gap-head)}
+.sec-head :is(h1,h2){font-size:var(--fs-section);margin-top:var(--space-8);max-width:calc(var(--measure)*1.3)}
+.sec-head .lead{font-size:var(--fs-lead);line-height:1.45;color:var(--ink-dim);margin-top:var(--space-8);max-width:var(--measure)}
+
+/* Headline */
+.hl{display:grid;gap:var(--gap-split);grid-template-columns:minmax(280px,1fr) auto;align-items:center;padding:var(--pad-headline);margin-bottom:var(--gap-block);background:var(--surface);border:var(--outline);border-radius:var(--radius);box-shadow:var(--shadow);scroll-margin-top:calc(var(--nav) + var(--space-8))}
+.hl.flip{grid-template-columns:auto minmax(280px,1fr)}
+.hl.flip .hl-m{order:-1}
+.hl h3{font-size:var(--fs-headline)}
+.hl-t p{font-size:var(--fs-body);line-height:1.45;color:var(--ink-dim);margin-top:var(--space-8);max-width:var(--measure)}
+.hl-t ul{margin-top:var(--space-12);padding-left:var(--space-24);font-size:var(--fs-body);color:var(--ink-dim)}
+.hl-t li{padding:var(--space-4) 0}
+.hl-m{min-width:0;display:flex;justify-content:center}
+/* stacked: the text on top, the media below at the box's full width */
+.hl.stack{grid-template-columns:minmax(0,1fr);gap:var(--space-16)}
+.hl.stack .hl-t{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap-split);align-items:baseline}
+.hl.stack .hl-t p{margin-top:0}
+.hl.stack .hl-m{display:block}
+/* both screens side by side on a wide screen; the 2:3 file under bp-stack */
+.hl.wide .hl-m{display:flex;justify-content:center}
+.hl.wide .wn{display:none}
+@media(max-width:899px){.hl,.hl.flip{grid-template-columns:minmax(0,1fr)}.hl .hl-m{order:-1}
+  .hl.stack .hl-m{order:0}.hl.stack .hl-t{grid-template-columns:minmax(0,1fr);gap:var(--space-8)}
+  .hl.wide .hl-m{order:-1}.hl.wide .ww{display:none}.hl.wide .wn{display:block}}
+@media(max-width:520px){.hl,.hl.flip{padding:var(--space-6) var(--space-6) var(--space-16);gap:var(--space-16)}.hl-t{padding:0 var(--space-8)}
+  /* one picture runs to the box's edges, so the biggest tier is never smaller than a tile */
+  .hl:not(.stack),.hl.wide{padding:0 0 var(--space-16);overflow:hidden}
+  .hl:not(.stack) .hl-m>.frame,.hl.wide .hl-m>.frame{border-width:0 0 var(--border-box);border-radius:0}
+  .hl:not(.stack) .hl-t,.hl.wide .hl-t{padding:0 var(--space-12)}
+  .hl:not(.stack) .hl-m>.dual{padding:var(--space-12) var(--space-6) 0}
+  .hl.pk{padding:var(--space-12) 0 0;overflow:hidden}.hl.pk .hl-t,.hl.pk .pick-m{padding:0 var(--space-12)}
+  .hl.pk .pick-f{border-width:var(--border-box) 0 0;border-radius:0}
+  .hl.pk.side{padding-bottom:var(--space-16)}.hl.pk.side .pick-f{border-width:var(--border-box) 0}}
+
+/* Tile: every tile in a grid is the same size, with the same media slot, and the media fills it */
+.tiles{display:grid;gap:var(--gap-grid);grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:var(--gap-block)}
+.tiles.s43{--slot:4/3}
+.tile{min-width:0;display:flex;flex-direction:column;background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--tp,var(--space-6))}
+.tile .mv{width:100%;aspect-ratio:var(--slot);overflow:hidden;border-radius:var(--radius-inner);background:var(--screen);position:relative;flex:none}
+.tile .mv>video,.tile .mv>img,.tile .mv>noscript>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tile .mv .wipe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-sizing:border-box;aspect-ratio:auto!important}
+/* TileSet (WEBAPPLY): several pictures in a tile's slot, one at a time; a scroll-snap track with arrows, a count and each picture's name as a veil label */
+.mv.ts>.ts-t{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.mv.ts>.ts-t::-webkit-scrollbar{display:none}
+.ts-i{flex:0 0 100%;position:relative;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
+.ts-i>video,.ts-i>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ts-i .lab{left:var(--space-6);top:var(--space-6);bottom:auto;max-width:calc(100% - 4.5rem)}
+.ts-p,.ts-x{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-label);background:var(--veil);color:var(--on-dark);font:var(--weight-strong) var(--fs-label)/1 var(--font-body);cursor:pointer}
+.ts-p{left:var(--space-6)}.ts-x{right:var(--space-6)}
+.ts-p:disabled,.ts-x:disabled{display:none}
+.ts-n{position:absolute;z-index:3;right:var(--space-6);top:var(--space-6);font:var(--weight-strong) var(--fs-label)/1.3 var(--font-body);background:var(--veil);padding:var(--space-2) var(--space-6);color:var(--on-dark);border-radius:var(--radius-label);pointer-events:none}
+.tile .wipe video,.tile .wipe img{object-fit:contain}
+.tile h3{font:var(--weight-strong) var(--fs-tile)/1.15 var(--font-body);margin-top:var(--space-8);padding:0 var(--space-6)}
+.tile p{font-size:var(--fs-body);line-height:1.45;color:var(--ink-dim);margin-top:var(--space-6);padding:0 var(--space-6) var(--space-6)}
+.tile .cap{text-align:left;font-size:var(--fs-small);margin-top:0}
+@media(min-width:561px){.tiles{grid-auto-rows:1fr}.tile p:not(.cap){min-height:calc(2*1.45em + var(--space-6))}}
+@media(max-width:899px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:561px) and (max-width:899px){.tile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;gap:var(--space-16);align-items:center}
+  .tile:last-child:nth-child(odd) .mv{width:50%}.tile:last-child:nth-child(odd) .tile-t{flex:1;min-width:0}.tile:last-child:nth-child(odd) h3{margin-top:0}}
+@media(max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:360px) and (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}.tile h3{font-size:var(--fs-body);padding:0 var(--space-4)}.tile p{font-size:var(--fs-small);padding:0 var(--space-4) var(--space-4)}}
+
+/* Brief list */
+.also{margin-bottom:var(--gap-block);padding-top:var(--space-6)}
+.sec>.wrap>.also:last-child{margin-bottom:calc(-1*var(--space-6))}
+.also h3{font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:var(--space-6)}
+.also ul{list-style:none;padding:0;columns:2 420px;column-gap:var(--space-32)}
+.also li{break-inside:avoid;padding:var(--space-4) 0;border-top:1px solid var(--line-soft);font-size:var(--fs-small);line-height:1.4;color:var(--ink-dim)}
+.also b{color:var(--ink);font-weight:var(--weight-strong)}
+.also-more>summary{list-style:none;margin-top:var(--space-12)}
+.also-more>summary::-webkit-details-marker{display:none}
+@media(min-width:900px){.also-more>summary{display:none}}
+.fix-box>summary{list-style:none}
+.fix-box>summary::-webkit-details-marker{display:none}
+.fix-box[open]>summary{margin-bottom:var(--space-16)}
+@media(min-width:900px){.fix-box>summary{display:none}}
+
+/* Media set: at most four, at the width it is given */
+.set{display:grid;gap:var(--space-16);grid-template-columns:repeat(var(--c,2),var(--cw,minmax(0,1fr)));justify-content:center}
+.set figure{margin:0;min-width:0;width:100%}
+.set .frame,.set .wipe{box-sizing:border-box;width:100%}
+.set figcaption{font-size:var(--fs-small);color:var(--ink-dim);margin-top:var(--space-6);line-height:1.4;text-align:center}
+@media(max-width:560px){.set{grid-template-columns:var(--cw,minmax(0,1fr))}}
+/* picker: one big clip and a game-style menu; the swap is instant, like a game menu */
+.pick-m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-8);margin-bottom:var(--space-12)}
+.pick-m .btn{width:100%;line-height:1.2}
+.pick-m .btn[aria-pressed="true"],.pick-m .btn[aria-pressed="true"]:hover{background:var(--accent);color:var(--on-accent)}
+html.motion .pick-m .btn,html.motion .pick-m .btn:hover,html.motion .pick-m .btn:active{transition:none;transform:none;box-shadow:none}
+.pick-f{margin:0 auto}
+.hl.side .hl-m{display:block}
+html:not(.js) .pick{display:none}
+.pick-mm{margin-top:var(--space-16)}
+.pick-mm .mm-n{font:var(--weight-strong) var(--fs-tile)/1.15 var(--font-body)}
+.pick-mm .mm-c{font-size:var(--fs-body);line-height:1.4;color:var(--ink-dim);margin:var(--space-4) 0 var(--space-12);max-width:var(--measure)}
+@media(max-width:560px){.pick-m{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Side by side: two of the same thing, labeled above */
+.cmp figcaption{margin:0 0 var(--space-6);font:var(--weight-strong) var(--fs-body)/1.2 var(--font-body);color:var(--ink-dim);text-align:left}
+.cmp figcaption.new{color:var(--accent)}
+.cmp figcaption.zh{font:500 var(--fs-body)/1.2 var(--font-zh)}
+.cmp.dual{grid-template-columns:repeat(2,auto);justify-content:center}
+.cmp.dual figure{width:calc(var(--mw,256px) + 4px)}
+.cmp.dual .frame{width:calc(var(--mw,256px) + 4px)}
+@media(max-width:520px){.cmp.dual{grid-template-columns:minmax(0,1fr);justify-items:center}}
+
+/* Before and after: rests at 50%, and the visitor moves it */
+.wipe{position:relative;overflow:hidden;background:var(--screen);width:var(--mw,100%);max-width:100%;border:var(--outline);border-radius:var(--radius);box-sizing:content-box;--p:50%}
+.wipe>.a,.wipe>.b{position:absolute;inset:0}
+.wipe>.a{clip-path:inset(0 calc(100% - var(--p,50%)) 0 0)}
+.wipe video,.wipe img{width:100%;height:100%}
+.wipe-r{position:absolute;inset:0;z-index:2;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+.wipe>.bar{position:absolute;z-index:3;top:0;bottom:0;left:var(--p,50%);width:3px;margin-left:-1px;background:var(--accent);pointer-events:none}
+.wipe>.bar::after{content:"";position:absolute;top:50%;left:50%;width:20px;height:44px;margin:-22px 0 0 -10px;background:var(--accent);border:2px solid var(--ink);border-radius:var(--radius-label);box-sizing:border-box}
+.wipe:has(.wipe-r:focus-visible){outline:2px solid var(--accent);outline-offset:-5px}
+.wipe-r:focus-visible~.bar::after{border-color:var(--on-accent)}
+.lab{position:absolute;z-index:3;bottom:var(--space-6);font:var(--weight-strong) var(--fs-label)/1.3 var(--font-body);background:var(--veil);padding:var(--space-2) var(--space-6);color:var(--on-dark);border-radius:var(--radius-label);pointer-events:none;transition:opacity var(--dur-state) linear}
+.lab.l{left:var(--space-6)}.lab.r{right:var(--space-6)}
+.wipe.no-l .lab.l,.wipe.no-r .lab.r{opacity:0}
+.lab.zh{font:500 var(--fs-label)/1.3 var(--font-zh)}
+.wipe-play{position:absolute;z-index:4;top:var(--space-6);left:var(--space-6)}
+
+/* Gallery rail and lightbox */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:var(--rc,calc((100% - 48px)/4.35));gap:var(--space-12);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:var(--space-4);scroll-padding-left:var(--space-4);-webkit-overflow-scrolling:touch}
+.rail:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rail::-webkit-scrollbar{display:none}
+.rcol{scroll-snap-align:start;display:flex;flex-direction:column;gap:var(--space-12);align-items:center;min-width:0}
+.rcol button{all:unset;display:block;cursor:zoom-in;line-height:0;width:var(--rt,100%);max-width:100%}
+.rcol button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rcol img{width:100%;height:auto}
+.rail-b{display:flex;gap:var(--space-8);align-items:center;margin-bottom:var(--space-12)}
+.rail-b button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:var(--radius);background:var(--surface-3);color:var(--on-dark);font-size:var(--fs-lead)}
+.rail-b button:hover{background:var(--ink)}
+.rail-b button:disabled{background:var(--surface-2);color:var(--ink-dim);cursor:default}
+.rail-b button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rail-b span{font-size:var(--fs-body);font-weight:var(--weight-strong);color:var(--ink);margin-left:var(--space-6)}
+.lb{border:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;padding:calc(var(--nav) + 8px) var(--space-16) var(--space-48);cursor:zoom-out;align-items:center;justify-content:center;overflow:hidden}
+.lb[open]{display:flex}
+.lb::backdrop{background:var(--veil)}
+.lb img{max-width:100%;max-height:100%}
+.lb p{position:absolute;bottom:var(--space-12);left:0;right:0;text-align:center;font-size:var(--fs-small);color:var(--on-dark)}
+.lb-x{position:absolute;top:var(--space-12);right:var(--space-12)}
+::view-transition-group(shot){animation-duration:220ms;animation-timing-function:var(--ease-out)}
+html.vt-close::view-transition-group(shot){animation-duration:var(--dur-state)}
+::view-transition-old(shot),::view-transition-new(shot){image-rendering:pixelated}
+
+/* Gallery block: its title and text above the rail */
+.gallery{margin-bottom:var(--gap-block);scroll-margin-top:calc(var(--nav) + var(--space-8))}
+.gallery h3{font-size:var(--fs-headline)}
+.gallery>p{font-size:var(--fs-body);line-height:1.5;color:var(--ink-dim);margin:var(--space-12) 0 var(--space-16);max-width:var(--measure)}
+
+/* Bar charts: one colour, the value printed on each bar, no axes, gridlines or legend */
+.bars{display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:var(--space-6);align-items:end;height:clamp(150px,22vh,200px);width:100%;margin-top:var(--space-16)}
+.bars div{position:relative;height:100%;display:flex;align-items:flex-end}
+.bars i{display:block;width:100%;height:var(--h);background:var(--accent);border:var(--outline-small);border-bottom:0;border-radius:var(--radius-label) var(--radius-label) 0 0;transform-origin:bottom}
+.bars b{position:absolute;left:0;right:0;bottom:calc(var(--h) + 4px);text-align:center;font:var(--weight-strong) var(--fs-small)/1 var(--font-body);white-space:nowrap}
+.bars-x{display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,1fr));gap:var(--space-6);font-size:var(--fs-small);color:var(--ink-dim);text-align:center;margin-top:var(--space-4);border-top:var(--outline-small);padding-top:var(--space-2)}
+.mv.chart{display:flex;flex-direction:column;background:var(--surface);padding:var(--space-6) var(--space-4) 0}
+.mv.chart .bars{flex:1 1 0;height:auto;min-height:0;margin:0}
+
+/* The advanced AI's numbers: each part appears only if its figure exists */
+.aistats{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap-grid);margin-bottom:var(--gap-block)}
+.st{grid-column:span var(--sp,12);min-width:0;background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-16)}
+.st.head{border:var(--outline);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
+.st.hand{display:flex;flex-direction:column;justify-content:center}
+.st .n{font:var(--weight-strong) var(--fs-stat-big)/1 var(--font-body);color:var(--accent);font-variant-numeric:tabular-nums}
+.st.hand .n{font-size:var(--fs-stat-mid);color:var(--ink)}
+.st .t{font-size:var(--fs-body);line-height:1.35;color:var(--ink-dim);margin-top:var(--space-8)}
+.st h3{font:var(--weight-strong) var(--fs-tile)/1.15 var(--font-body)}
+.st .note{font-size:var(--fs-body);line-height:1.4;color:var(--ink-dim);margin-top:var(--space-12)}
+.hbar{margin-top:var(--space-12)}
+.hbar>span{display:block;font-size:var(--fs-small);line-height:1.3;color:var(--ink-dim);margin-bottom:var(--space-4)}
+.hbar .track{height:var(--space-32);background:var(--surface-2);border:var(--outline-small);border-radius:var(--radius);overflow:hidden}
+.hbar i{display:flex;height:100%;align-items:center;justify-content:flex-end;font-style:normal;background:var(--accent);color:var(--on-accent);padding-right:var(--space-8)}
+.hbar b{font:var(--weight-strong) var(--fs-body)/1 var(--font-body);white-space:nowrap}
+.hbar.dim i{background:var(--surface-3);color:var(--on-dark)}
+@media(max-width:899px){.st{grid-column:1/-1}}
+
+/* Fixes: nothing fancy */
+.fixes{padding-top:calc(var(--gap-section) - var(--space-24))}
+.fixes .sec-head{margin-bottom:var(--space-16)}
+.fixes h2{font-size:var(--fs-headline)}
+.fix{columns:2 480px;column-gap:var(--space-32);font-size:var(--fs-small);line-height:1.4;color:var(--ink)}
+.fix h3{font:var(--weight-strong) var(--fs-small)/1.2 var(--font-body);margin:var(--space-16) 0 var(--space-4);break-after:avoid}
+.fix h3:first-child{margin-top:0}
+.fix ul{padding:0 0 0 var(--space-16);margin:0}
+.fix li{padding:var(--space-2) 0;break-inside:avoid}
+
+/* Changelog and the more moves: closed until asked for */
+.logbox.more{margin:var(--gap-block) 0}
+.logbox>summary{list-style:none;cursor:pointer;font-size:var(--fs-body);padding:var(--space-12) var(--space-24);min-height:44px}
+.logbox>summary::-webkit-details-marker{display:none}
+.logbox .lead{font-size:var(--fs-lead);line-height:1.5;color:var(--ink-dim);margin-top:var(--space-16);max-width:var(--measure)}
+.logbar{margin:var(--space-12) 0}
+.log{columns:2 480px;column-gap:var(--space-16)}
+.ver{break-inside:avoid;border:var(--outline-small);border-radius:var(--radius);margin-bottom:var(--space-6);background:var(--surface)}
+.ver summary{cursor:pointer;padding:var(--space-8) var(--space-12);display:flex;align-items:baseline;gap:var(--space-8);font-size:var(--fs-small)}
+@media(max-width:899px){.ver summary{min-height:44px;flex-wrap:wrap;align-content:center}}   /* WEBDENSE: a tap target, 44px under bp-stack; the wrap lets align-content centre the one line */
+.ver summary b{font:var(--weight-strong) var(--fs-body)/1.2 var(--font-body);color:var(--ink)}
+.ver summary span{color:var(--ink-dim)}
+.ver[open] summary b{color:var(--accent)}
+.ver ul{padding:0 var(--space-12) var(--space-12) var(--space-32)}
+.ver li{font-size:var(--fs-small);color:var(--ink-dim);line-height:1.4;padding:var(--space-2) 0}
+.ver li b{color:var(--ink);font-weight:var(--weight-strong)}
+.moremoves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-grid);margin-top:var(--space-16)}
+.mm{min-width:0;background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-16)}
+.mm h3{font:var(--weight-strong) var(--fs-tile)/1.15 var(--font-body)}
+.mm>p{font-size:var(--fs-body);line-height:1.4;color:var(--ink-dim);margin-top:var(--space-4)}
+.mm .set{margin-top:var(--space-12);gap:var(--space-8)}
+@media(max-width:1099px){.moremoves{grid-template-columns:minmax(0,1fr)}}
+
+/* Patch steps: they show the patcher's live state */
+.steps{display:grid;gap:var(--space-16);grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:var(--space-24)}
+.steps>div{padding:var(--space-16);border:var(--outline-small);border-radius:var(--radius);background:var(--surface)}
+.steps>.now{border:var(--outline);box-shadow:var(--shadow)}
+.steps .n{font:var(--weight-strong) var(--fs-stat)/1 var(--font-body);color:var(--accent)}
+.steps .ok{display:none;margin-left:var(--space-8);font:var(--weight-strong) var(--fs-label)/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink);vertical-align:middle}
+.steps .done .ok{display:inline}
+.steps b{display:block;margin-top:var(--space-8);font-size:var(--fs-body);font-weight:var(--weight-strong)}
+.steps small{font-size:var(--fs-small);color:var(--ink-dim);line-height:1.4;display:block;margin-top:var(--space-4)}
+@media(max-width:899px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr);gap:var(--space-8)}   /* WEBDENSE: on a phone a step is one short row, its number at the left, so the patcher itself is on the second screen at the latest */
+  .steps>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--space-12);align-items:start;padding:var(--space-8) var(--space-12)}
+  .steps .n{grid-row:1/span 3;min-width:1.2ch}.steps :is(b,small,.ok){grid-column:2}.steps b{margin-top:0}.steps .ok{margin:0 0 var(--space-2)}}
+
+/* The patcher: one status box, the progress, the buttons; at the end, the title screen beside them */
+.pt-wrap{display:flex;gap:var(--gap-split);align-items:flex-start}
+.pt-main{flex:1;min-width:0}
+.pt-info{font-size:var(--fs-body);line-height:1.45;color:var(--ink-dim);max-width:var(--measure);margin-bottom:var(--space-16)}
+.pt-status{font:var(--weight-strong) var(--fs-body)/1.4 var(--font-body);color:var(--ink);background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-12) var(--space-16);max-width:var(--measure)}
+.pt-status:empty{display:none}
+.pt-row{display:flex;flex-wrap:wrap;gap:0 var(--space-16);align-items:center}
+.prog-w{display:flex;align-items:center;gap:var(--space-12);margin-top:var(--space-16);max-width:var(--measure)}
+.prog{flex:1;height:var(--space-16);background:var(--surface);border:var(--outline-small);border-radius:var(--radius-label);overflow:hidden}
+.prog i{display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--accent)}
+.prog-t{font:var(--weight-strong) var(--fs-small)/1 var(--font-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-end{flex:none}
+.pt-end .frame{--mw:256px}
+html.motion .pt-wrap.fin .pt-status,html.motion .pt-wrap.fin .pt-row{animation:up var(--dur-enter) var(--ease-out) both}
+@media(max-width:520px){.pt-wrap{flex-direction:column}.pt-end{align-self:center}}
+
+/* Footer */
+footer{position:static;border-top:var(--outline);background:var(--surface);padding-top:var(--space-8);padding-bottom:var(--space-12);margin-top:var(--space-32)}   /* round 5: normal flow at the end of the content, 12px text, no sticky or fixed on any page */
+.foot{font-size:var(--fs-foot);line-height:1.4;color:var(--ink-dim)}
+
+.foot p{margin:0}.foot p+p{margin-top:var(--space-6)}
+.foot b{color:var(--ink);font-weight:var(--weight-strong)}
+
+/* Motion: only when html has class motion (motion.md) */
+/* write: a stepped wipe, like the game's own text box */
+@keyframes write{from{clip-path:inset(-.25em 100% -.25em 0)}to{clip-path:inset(-.25em 0 -.25em 0)}}
+@keyframes up{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes land{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+/* land: once, when 60% visible */
+html.motion .hbar:not(.land) i{clip-path:inset(0 100% 0 0)}
+html.motion .hbar.land i{transition:clip-path var(--dur-count) var(--ease-out)}
+html.motion .bars:not(.land) i{transform:scaleY(0)}
+html.motion .bars:not(.land) b{opacity:0}
+html.motion .bars.land i{transition:transform var(--dur-enter) var(--ease-out);transition-delay:calc(var(--k,0)*70ms)}
+html.motion .bars.land b{transition:opacity var(--dur-state) linear;transition-delay:calc(var(--k,0)*70ms + 200ms)}
+/* drawers: the first four items rise as a set opens */
+html.motion details[open]>.pick-mm>*:nth-child(-n+4){animation:up 240ms var(--ease-out) both}
+html.motion details[open]>.pick-mm>*:nth-child(2){animation-delay:40ms}
+html.motion details[open]>.pick-mm>*:nth-child(3){animation-delay:80ms}
+html.motion details[open]>.pick-mm>*:nth-child(4){animation-delay:120ms}
+@supports selector(::details-content){html.motion details[open]::details-content{animation:fade var(--dur-state) linear}}
+/* Motion, bold (WEBUI62 part 2, motion.md): entrances play in time, once an item is clearly on screen (class in, from page.js), not tied to the scroll.
+   They fill backwards only, so nothing is held after them and hover and focus stay free. Items arriving together are staggered by --q. */
+html.motion{--ent:cubic-bezier(.16,1,.3,1);--back:cubic-bezier(.3,1.45,.55,1)}
+html.motion .in{--st:calc(var(--q,0)*90ms)}   /* on the item itself, so its own --q counts; what is inside it inherits the delay */
+html.motion :is(.rise,.slide,.gallery,.aistats,.dl-ba-cap,.dl-aviso,.dl-row,.dl-notes>*,.fix,.ver,.pt-main):not(.in){opacity:0}
+html.motion .sec-head:not(.in)>*,html.motion .also:not(.in)>h3,html.motion .dl-ba:not(.in)>*{opacity:0}
+/* the general entrance, for what a direction leaves alone */
+html.motion :where(.gallery,.aistats,.dl-ba-cap,.dl-aviso,.dl-notes>*,.fix,.ver,.pt-main).in{animation:e-up 800ms var(--ent) var(--st) backwards}   /* :where, so a direction's own entrance wins */
+@keyframes e-up{from{opacity:0;translate:0 40px}}
+@keyframes e-fade{from{opacity:0}}
+/* the opening plays once its title font is there (class on); the text column follows the title */
+html.motion:not(.on) .hero :is(h1,.loop,#title-frame,.txt>*){opacity:0}
+html.motion.on .hero .txt>*{animation:e-up 800ms var(--ent) backwards;animation-delay:calc(520ms + var(--n,0)*90ms)}
+.hero .txt>:nth-child(2){--n:1}.hero .txt>:nth-child(3){--n:2}.hero .txt>:nth-child(4){--n:3}.hero .txt>:nth-child(5){--n:4}.hero .txt>:nth-child(6){--n:5}.hero .txt>:nth-child(7){--n:6}
+/* opening stats are links in a raised box, so they act as keys */
+@media(hover:hover){html.motion .stat{transition:transform var(--dur-press) var(--ease-out),box-shadow var(--dur-press) var(--ease-out)}
+  html.motion .stat:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow)}}
+html.motion .stat:active{transform:translate(2px,2px);box-shadow:none;transition-duration:50ms}
+/* menu links scroll inside the bar, so their focus ring sits inside them and is never clipped */
+.nav a.l:focus-visible{outline-offset:-2px}.nav a.l[aria-current]:focus-visible{outline-color:var(--on-accent)}
+/* the changelog's versions are controls: the light hover fill */
+.ver summary{border-radius:var(--radius-inner)}
+@media(hover:hover){.ver summary:hover{background:var(--surface-2)}}
+/* before/after wipes: a handle on the bar calls for a drag (it pulses three times once its tile is in), until the wipe is used */
+.wipe>.bar::after{content:"";position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;box-sizing:border-box;background:var(--accent);border:3px solid var(--on-accent);box-shadow:0 0 0 1px var(--ink)}
+.wipe>.bar::before{content:"";position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid var(--on-accent);opacity:0}
+html.motion .in .wipe:not(.used)>.bar::before{animation:knob 1100ms var(--ent) 600ms 3}
+@keyframes knob{from{opacity:.9;scale:1}to{opacity:0;scale:2.6}}
+/* a jump's target: a headline box flashes its outline red, a section draws its key words again */
+.hl.hit,.gallery.hit{outline:var(--border-box) solid var(--accent);outline-offset:var(--space-4)}
+html.motion .hl.hit,html.motion .gallery.hit{animation:hit 1.8s steps(1) both}
+html.motion .gallery.in.hit{animation:e-up 800ms var(--ent) var(--st) backwards,hit 1.8s steps(1) both}   /* the entrance stays first in the list, so it never replays */
+@keyframes hit{0%,20%,40%{outline-color:var(--accent)}10%,30%{outline-color:transparent}90%{outline-color:var(--accent)}100%{outline-color:transparent}}
+/* C, HGSS menu (WEBUI62 part 2): the page behaves like the game's menus. Panels slide in, titles type like a text box,
+   and the red corner cursor travels to what you point at, tap or tab to. The typing is stepped on purpose; the rest is smooth. */
+@keyframes c-in-r{from{opacity:0;translate:64px 0}}
+@keyframes c-in-l{from{opacity:0;translate:-64px 0}}
+@keyframes c-type{from{clip-path:inset(-.3em 100% -.3em 0)}to{clip-path:inset(-.3em 0 -.3em 0)}}
+@keyframes c-draw{from{background-size:0 .1em}}
+/* the cursor: four corners, 14px arms, 3px thick (page.js moves them). They glide, overshoot a little, and bob out twice where they stop */
+.cur{position:absolute;left:0;top:0;width:0;height:0;z-index:calc(var(--z-nav) - 1);pointer-events:none}
+.cur i{position:absolute;left:0;top:0;width:14px;height:14px;box-sizing:border-box;border:0 solid var(--accent);opacity:0}
+.cur i:nth-child(1){border-width:3px 0 0 3px;--bx:-1;--by:-1}.cur i:nth-child(2){border-width:3px 3px 0 0;--bx:1;--by:-1}
+.cur i:nth-child(3){border-width:0 0 3px 3px;--bx:-1;--by:1}.cur i:nth-child(4){border-width:0 3px 3px 0;--bx:1;--by:1}
+.cur.on i{opacity:1}
+html.motion .cur i{transition:transform 300ms var(--back),opacity 160ms linear}
+html.motion .cur.jump i{transition:none}
+html.motion .cur.bob i{animation:c-bob 700ms ease-in-out 300ms 2}
+@keyframes c-bob{50%{translate:calc(var(--bx)*4px) calc(var(--by)*4px)}}
+/* still corners (no glide) on the patcher's current step and on a jump's target; the step cursor walks the steps once as they come in */
+.steps>div,.hl,.gallery,.sec-head,.stat{position:relative}
+:is(.steps>div,.hl,.gallery,.sec-head,.stat)::after{content:"";position:absolute;inset:-7px;z-index:6;pointer-events:none;visibility:hidden;background:
+  linear-gradient(var(--accent) 0 0) 0 0/14px 3px,linear-gradient(var(--accent) 0 0) 0 0/3px 14px,
+  linear-gradient(var(--accent) 0 0) 100% 0/14px 3px,linear-gradient(var(--accent) 0 0) 100% 0/3px 14px,
+  linear-gradient(var(--accent) 0 0) 0 100%/14px 3px,linear-gradient(var(--accent) 0 0) 0 100%/3px 14px,
+  linear-gradient(var(--accent) 0 0) 100% 100%/14px 3px,linear-gradient(var(--accent) 0 0) 100% 100%/3px 14px;background-repeat:no-repeat}
+:is(.steps>.now,.hl.hit,.gallery.hit,.sec.hit .sec-head)::after{visibility:visible}
+html.motion :is(.steps>.now,.hl.hit,.gallery.hit,.sec.hit .sec-head)::after{animation:c-snap 260ms var(--back) both,c-bob2 700ms ease-in-out 260ms 2}
+@keyframes c-snap{from{inset:-19px;opacity:0}}
+@keyframes c-bob2{50%{inset:-11px}}
+/* at 520px and below the headline boxes that clip their edges (overflow hidden, picture to the edge) keep the corners inside: 4px in, snapping from 16px in, bobbing to the edge */
+@keyframes c-snap-i{from{inset:16px;opacity:0}}
+@keyframes c-bob2-i{50%{inset:0}}
+@media(max-width:520px){
+  .hl:not(.stack)::after,.hl.wide::after,.hl.pk::after{inset:4px}
+  html.motion :is(.hl:not(.stack),.hl.wide,.hl.pk).hit::after{animation:c-snap-i 260ms var(--back) both,c-bob2-i 700ms ease-in-out 260ms 2}}
+.hl.hit,.gallery.hit{outline:0}html.motion .hl.hit,html.motion .gallery.hit{animation:none}
+html.motion .steps.in>div::after{animation:c-walk 300ms steps(1) calc(500ms + var(--k)*300ms)}
+html.motion .steps.in>.now::after{animation:c-walk 300ms steps(1) calc(500ms + var(--k)*300ms),c-snap 260ms var(--back) both,c-bob2 700ms ease-in-out 260ms 2}   /* the walk stays first in every list, so a step that loses the cursor doesn't blink */
+html.motion .steps.in>.now:first-child::after{animation:c-walk 300ms steps(1) 500ms,c-snap 260ms var(--back) 1700ms backwards,c-bob2 700ms ease-in-out 1960ms 2}   /* it lands on the current step after the walk */
+.steps>:nth-child(1){--k:0}.steps>:nth-child(2){--k:1}.steps>:nth-child(3){--k:2}.steps>:nth-child(4){--k:3}
+@keyframes c-walk{0%,99%{visibility:visible}100%{visibility:hidden}}
+/* the opening: the name types itself like the text box and its key words get a red line, the battle loop and the title screen slide in
+   as menu panels, the text column follows, and the cursor walks the four stats once */
+html.motion.on .hero h1{animation:c-type 900ms steps(18) 100ms backwards}
+html.motion.on .hero h1 em{display:inline-block;animation:c-type 500ms steps(10) 950ms backwards}
+.sec-head :is(h1,h2) em{background:linear-gradient(var(--accent) 0 0) 0 100%/100% .1em no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html.motion.on .hero .lat{animation:e-up 700ms var(--ent) 1300ms backwards}
+html.motion.on .hero .loop{animation:c-in-l 900ms var(--ent) backwards}
+html.motion.on #title-frame{animation:c-in-r 900ms var(--back) 300ms backwards}
+html.motion.on .hero .txt>*{animation-name:c-in-r}
+html.motion.on .hero .stat{animation:c-in-r 700ms var(--ent) backwards;animation-delay:calc(900ms + var(--i,0)*90ms)}
+html.motion.on .hero .stat::after{animation:c-walk 280ms steps(1);animation-delay:calc(1700ms + var(--i,0)*280ms)}
+/* section heads: the kicker slides in like a menu tab, the title types, its key words get their line, the lead follows, then the text box's arrow bobs */
+html.motion .sec-head.in .kick{animation:c-in-l 700ms var(--ent) var(--st) backwards}
+html.motion .sec-head.in :is(h1,h2){animation:c-type 800ms steps(20) calc(var(--st) + 200ms) backwards}
+html.motion .sec-head.in :is(h1,h2) em{animation:c-draw 500ms steps(8) calc(var(--st) + 1000ms) backwards}
+html.motion .sec-head.in .lead{animation:e-up 800ms var(--ent) calc(var(--st) + 800ms) backwards}
+.sec-head .lead:last-child::after{content:"";display:inline-block;width:12px;height:8px;margin-left:var(--space-8);vertical-align:2px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 25%,83% 25%,83% 50%,67% 50%,67% 75%,33% 75%,33% 50%,17% 50%,17% 25%,0 25%)}
+html.motion .sec-head.in .lead:last-child::after{animation:e-fade 1ms calc(var(--st) + 1500ms) backwards,c-arrow 900ms steps(1) calc(var(--st) + 1500ms) 2}
+@keyframes c-arrow{0%,50%{translate:0 0}25%,75%{translate:0 4px}}
+html.motion .sec.hit .sec-head :is(h1,h2) em{animation:c-draw 500ms steps(8) calc(var(--st) + 1000ms) backwards,c-draw2 500ms steps(8) 300ms backwards}
+@keyframes c-draw2{from{background-size:0 .1em}}
+/* tiles and headline boxes slide in like menu panels; under the cursor a tile takes the light fill */
+html.motion .tile.in{animation:c-in-r 800ms var(--ent) var(--st) backwards}
+html.motion .hl.slide.in{animation:c-in-r 900ms var(--ent) var(--st) backwards}
+html.motion .hl.flip.slide.in{animation-name:c-in-l}
+html.motion .hl.in .hl-m{animation:e-up 900ms var(--ent) calc(var(--st) + 250ms) backwards}
+html.motion .hl-m figure.rise.in{animation:e-up 800ms var(--ent) calc(var(--st) + 300ms) backwards}
+.tile{transition:background-color 160ms linear}
+@media(hover:hover){.tile:hover{background:var(--surface-2)}}
+.tile:focus-within{background:var(--surface-2)}
+/* "También": the rows slide in one after another, and the menu's arrow runs down them once */
+html.motion .also.in>h3{animation:c-in-l 600ms var(--ent) var(--st) backwards}
+html.motion .also li.rise.in{animation:c-in-r 700ms var(--ent) calc(var(--st) + 100ms) backwards}
+.also li{position:relative}
+.also li::before{content:"";position:absolute;left:calc(-1*var(--space-16));top:calc(var(--space-6) + .3em);width:8px;height:12px;background:var(--accent);clip-path:polygon(0 0,50% 0,50% 16.7%,75% 16.7%,75% 33.3%,100% 33.3%,100% 66.7%,75% 66.7%,75% 83.3%,50% 83.3%,50% 100%,0 100%);visibility:hidden}
+html.motion .also li.rise.in::before{animation:c-walk 260ms steps(1) calc(var(--st) + 700ms)}
+@media(max-width:520px){.also li::before{left:calc(-1*var(--space-12))}}
+/* patch steps rise in as menu items (the cursor walk is above); Fullscreen's screens slide in from both sides and the arrow bobs like a menu's */
+html.motion .steps>.rise.in{animation:e-up 700ms var(--ent) calc(var(--q,0)*110ms) backwards}
+html.motion .dl-ba.in>.two{animation:c-in-l 900ms var(--ent) backwards}
+html.motion .dl-ba.in>.frame:last-child{animation:c-in-r 900ms var(--ent) 250ms backwards}
+html.motion .dl-ba.in>.arrow{animation:e-fade 300ms linear 600ms backwards,c-nudge 900ms steps(1) 900ms 3}
+@keyframes c-nudge{0%,50%{translate:0 0}25%,75%{translate:6px 0}}
+@media(max-width:899px){@keyframes c-nudge{0%,50%{translate:0 0}25%,75%{translate:0 6px}}}
+/* download rows, versions and fix groups slide in as panels */
+html.motion :is(.dl-row,.ver).in{animation:c-in-r 700ms var(--ent) var(--st) backwards}
+html.motion .fix.in{animation:c-in-l 800ms var(--ent) var(--st) backwards}
+
+@media(hover:hover){.dl-row:hover{background:var(--surface-2)}}
+/* Compact desktop (WEB011): shorter pages from bp-stack up, with every word kept. Phones and tablets are untouched.
+   Headline clips take the cap (page.js); lists run in three columns, tiles sit media beside text, and stacked pickers sit beside their text. */
+@media(min-width:900px){
+  .hl-t ul{margin-top:var(--space-8)}
+  .hl-t li{padding:var(--space-2) 0}
+  .also li{padding:var(--space-2) 0;line-height:1.35}
+  .also h3{margin-bottom:var(--space-4)}
+  .ver summary{padding:var(--space-6) var(--space-12)}
+  .ver{margin-bottom:var(--space-4)}
+  .ver li,.fix li{padding:1px 0;line-height:1.35}
+  .fix h3{margin-top:var(--space-12)}
+  .sec-head .lead{max-width:calc(var(--measure)*1.5)}
+  #log-box[open]>summary{float:left;margin:0 var(--space-8) var(--space-8) 0}
+  #log-box[open]>.logbar{margin:0 0 var(--space-8)}#log-box[open]>.log{clear:both}   /* COMBO: both keys start at the box's top, so they sit on one line */
+}
+@media(min-width:1100px){
+  .also ul{columns:3 320px;column-gap:var(--space-24)}
+  .fix{columns:3 320px;column-gap:var(--space-16)}
+  .log{columns:4 260px;column-gap:var(--space-16)}
+  .ver:first-child[open]{column-span:all}
+  .ver:first-child[open] ul{columns:3 320px;column-gap:var(--space-24);padding-left:var(--space-12)}.ver:first-child[open] li{margin-left:calc(var(--space-16) + var(--space-4))}   /* COMBO: the indent is each item's own, so the bullets of the second and third column don't touch the column before */
+  :is(.ver,.fix,.also) li{break-inside:avoid}.fix h3{break-after:avoid}   /* COMBO: an item never splits between two columns, and a title never ends one */
+  .hl.stack.pk{grid-template-columns:minmax(280px,1fr) auto;gap:var(--gap-split);align-items:center}
+  .hl.stack.pk .hl-t{display:block}
+  .hl.stack.pk .hl-t p{margin-top:var(--space-8)}
+  .tiles:not(.hub){grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
+  .tiles:not(.hub)>.tile{flex-direction:row;align-items:center;gap:var(--space-12);padding:var(--space-4)}
+  .tiles:not(.hub)>.tile .mv{width:var(--tile-media);flex:none}
+  .tiles:not(.hub)>.tile .tile-t{flex:1;min-width:0}
+  .tiles:not(.hub)>.tile h3{margin-top:0}
+  .tiles:not(.hub)>.tile p:not(.cap){min-height:0;font-size:var(--fs-small);line-height:1.4;padding-bottom:0}
+  .tiles:not(.hub)>.tile:last-child:nth-child(odd){grid-column:1/-1}
+}
+
+/* Card polish (COMBO part 2). The same rules for every card of a kind, measured with the card audit at 390, 768, 1280, 1366, 1440 and 1920:
+   words start at the top of their card, so the titles of a row share a line; no row is stretched to the height of another row; a lone last card keeps the size of the others;
+   the words of a headline box keep clear of its edge; and no word, and no arrow, is left alone on a line. */
+.tile h3,.hl h3{text-wrap:balance}
+.tile p,.hl-t p,.set figcaption{text-wrap:pretty}
+.sec-head .lead:last-child{padding-right:var(--space-24)}.sec-head .lead:last-child::after{margin-right:calc(-12px - var(--space-8))}   /* the arrow after the last word takes no room in its line (it hangs into this padding), so it can never drop to a line of its own */
+@media(min-width:561px) and (max-width:1099px){.tiles{grid-auto-rows:auto}}   /* a row is as tall as its own cards: a short last row no longer takes the height of the tallest row */
+@media(min-width:561px) and (max-width:899px){   /* the third card of a row of two, on a tablet: the same card as the others, centred (it was a wide card with half of it empty) */
+  .tile:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - var(--gap-grid)/2);flex-direction:column;gap:0;align-items:stretch}
+  .tile:last-child:nth-child(odd) .mv{width:100%}.tile:last-child:nth-child(odd) h3{margin-top:var(--space-8)}
+}
+@media(min-width:900px){.hl:not(.stack) .hl-t,.hl.stack.pk .hl-t{padding-inline:var(--space-16)}}   /* beside its picture, a headline's words stood 14px from the box's edge with the rest of the box empty */
+@media(min-width:1100px){
+  .tiles:not(.hub)>.tile{align-items:flex-start}
+  .tiles:not(.hub)>.tile .tile-t{padding:var(--space-8) var(--space-8) var(--space-8) 0}
+  .tiles:not(.hub)>.tile p:not(.cap){font-size:var(--fs-body);line-height:1.45}   /* beside a 192px picture the words filled a third of the card: the body size fills it and reads better */
+  .tiles:not(.hub)>.tile:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - var(--gap-grid)/2)}   /* the third card of a row of two: centred at the others' size, not stretched across the page with one line of words */
+}
+
+/* @jugar */
+/* Downloads (the Jugar section, after Parchear): build.py drops this block when src/downloads.json has "enabled": false */
+.dl-ba{display:grid;grid-template-columns:256fr var(--space-48) 683fr;align-items:center;gap:var(--space-16);margin-bottom:var(--space-16)}
+.dl-ba img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.dl-ba .arrow{font:var(--weight-strong) var(--fs-stat)/1 var(--font-body);color:var(--accent);text-align:center}
+.dl-ba-cap{display:grid;grid-template-columns:256fr var(--space-48) 683fr;gap:var(--space-16);margin-bottom:var(--gap-block)}
+.dl-ba-cap p{font-size:var(--fs-small);color:var(--ink-dim);line-height:1.4}
+.dl-ba-cap p:last-child{grid-column:3}
+.dl-aviso{margin-top:0;margin-bottom:var(--gap-block)}
+.dl-rows{border:var(--outline);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);margin-bottom:var(--gap-block);overflow:hidden}
+.dl-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-16);align-items:center;padding:var(--space-16) var(--space-24);border-top:var(--outline-small)}
+.dl-row:first-child{border-top:0}
+.dl-row h3{font:var(--weight-strong) var(--fs-tile)/1.15 var(--font-body)}
+.dl-row.soon h3,.dl-row.soon .dl-meta{color:var(--ink-dim)}
+.dl-meta{font-size:var(--fs-small);color:var(--ink-dim);margin-top:var(--space-6);line-height:1.4}
+.dl-meta b{font-weight:var(--weight-strong);color:var(--ink)}
+.dl-meta a,.dl-credit a,.dl-note a{color:var(--ink);font-weight:var(--weight-strong)}
+.dl-lab{display:inline-block;font:var(--weight-strong) var(--fs-label)/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink);border:var(--outline-small);border-radius:var(--radius-label);padding:var(--space-4) var(--space-6);vertical-align:middle;margin-left:var(--space-8)}
+.dl-row.soon .dl-lab{color:var(--ink-dim)}
+.dl-how{grid-column:1/-1}
+.dl-how>summary{list-style:none}
+.dl-how>summary::-webkit-details-marker{display:none}
+.dl-how[open]>summary{margin-bottom:var(--space-12)}
+.dl-need{padding:var(--space-12);border:var(--outline-small);border-radius:var(--radius-inner);font-size:var(--fs-small);line-height:1.45;color:var(--ink);max-width:var(--measure)}
+.dl-need b{display:block;font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:var(--space-4)}
+.dl-steps{margin:var(--space-12) 0 0;padding:0;list-style:none;counter-reset:s;max-width:var(--measure)}
+.dl-steps li{counter-increment:s;position:relative;padding:var(--space-6) 0 var(--space-6) var(--space-32);font-size:var(--fs-small);line-height:1.45;color:var(--ink)}
+.dl-steps li::before{content:counter(s);position:absolute;left:0;top:var(--space-4);font:var(--weight-strong) var(--fs-body)/1.2 var(--font-body);color:var(--ink)}
+.dl-where{padding-top:var(--space-12)}
+.dl-where p{font-size:var(--fs-small);color:var(--ink-dim);line-height:1.4}
+.dl-path{display:block;margin-top:var(--space-6);padding:var(--space-8) var(--space-12);background:var(--surface-2);border:var(--outline-small);border-radius:var(--radius-inner);font:var(--weight-medium) var(--fs-small)/1.35 var(--font-body);color:var(--ink);overflow-wrap:anywhere;max-width:var(--measure)}
+.dl-row.mine{background:var(--surface-2)}
+.dl-notes{display:grid;gap:var(--gap-grid);grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--gap-block)}
+.dl-note{background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-16)}
+.dl-note h3{font:var(--weight-strong) var(--fs-tile)/1.15 var(--font-body)}
+.dl-note p{font-size:var(--fs-body);line-height:1.45;color:var(--ink-dim);margin-top:var(--space-8)}
+.dl-note b{color:var(--ink)}
+.dl-credit{font-size:var(--fs-small);line-height:1.45;color:var(--ink-dim);max-width:var(--measure)}
+@media(max-width:899px){
+  .dl-ba{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .dl-ba .two{width:60%}
+  .dl-ba .arrow{transform:rotate(90deg)}
+  .dl-ba-cap{display:none}
+  .dl-row{grid-template-columns:minmax(0,1fr);padding:var(--space-16)}
+  .dl-row .btn{width:100%}
+  .dl-notes{grid-template-columns:minmax(0,1fr)}}
+/* @jugar end */
+/* Pages (WEB011): the site is several pages with one menu. Inicio holds the opening, Funciones a page per feature group behind a
+   sub-menu, then Cambios, Parchear and Fullscreen. 44px is the touch target's geometry (the sub-menu's height), not a spacing value. */
+.pg-main{padding-top:var(--nav)}
+/* WEBLIVE010b: the site-wide band (src/site.json "soon"), in the flow right under the fixed menu: it scrolls away with the page and never
+   covers text. The page under it drops the menu's room, which the band now takes. Without the band none of these rules applies. */
+.soon{margin-top:var(--nav);padding-top:var(--space-6);padding-bottom:var(--space-6);background:var(--surface-2);border-bottom:var(--outline-small);
+  font:var(--weight-strong) var(--fs-small)/1.4 var(--font-body);color:var(--ink);text-align:center;text-wrap:balance}
+.soon+main.pg-main{padding-top:0}
+.soon+main>.hero.fit{padding-top:var(--space-24)}
+@media(max-width:719px){.soon+main .bd{top:0}}
+.menu-b{display:none}
+@media(max-width:720px){
+  html.js .menu-b{display:inline-block;margin-left:auto;flex:none}
+  html.js .nav ul{display:none;position:absolute;top:100%;left:0;right:0;margin:0;flex-direction:column;gap:0;overflow:visible;
+    padding:var(--space-8) var(--gut-r) var(--space-16) var(--gut-l);background:var(--surface);border-bottom:var(--outline);box-shadow:var(--shadow-small)}
+  html.js .nav.open ul{display:flex}
+  html.js .nav ul a.l{padding:var(--space-16) var(--space-8);font-size:var(--fs-body)}
+  html.js .nav ul li+li{border-top:1px solid var(--line-soft)}}
+.nav li.ext a.l::after{content:" ↗";color:var(--ink-dim)}
+.subnav{position:sticky;top:var(--nav);z-index:calc(var(--z-nav) - 1);background:var(--surface);border-bottom:var(--outline-small)}
+.subnav ul{list-style:none;padding:0;margin:0 auto;max-width:none;display:flex;justify-content:safe center;gap:6px;height:44px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.subnav ul::-webkit-scrollbar{display:none}
+.subnav a{display:flex;align-items:center;gap:8px;padding:var(--space-8) var(--space-12);border-radius:var(--radius);font:var(--weight-medium) var(--fs-nav)/1 var(--font-body);color:var(--ink-dim);text-decoration:none;white-space:nowrap}
+.subnav a:hover{color:var(--ink);background:var(--surface-2)}
+.subnav a[aria-current]{color:var(--on-accent);background:var(--accent);font-weight:var(--weight-strong)}
+.subnav a:focus-visible{outline-offset:-2px}.subnav a[aria-current]:focus-visible{outline-color:var(--on-accent)}
+.subnav li.sep{margin-left:var(--space-8);padding-left:var(--space-8);box-shadow:-2px 0 0 var(--line-soft)}
+html.has-sub{scroll-padding-top:calc(var(--nav) + 44px + var(--space-8))}
+html.has-sub :is(section,.hl,.gallery,.ver,.alias-id){scroll-margin-top:calc(var(--nav) + 44px + var(--space-8))}
+/* a tile that leads to another page: the whole tile is the link (its title's link stretches over it) */
+.tile.go{position:relative}
+.tile.go h3 a{color:var(--ink);text-decoration:none}
+.tile.go h3 a::after{content:"";position:absolute;inset:0;z-index:2;border-radius:var(--radius)}
+.tile.go h3 a:focus-visible{outline:none}
+.tile.go:has(h3 a:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.tile.go .more{margin-top:auto;padding-top:0;color:var(--accent);font-weight:var(--weight-strong)}
+@media(hover:hover){.tile.go:hover h3 a{text-decoration:underline}}
+.cta{display:flex;flex-wrap:wrap;gap:var(--space-12)}
+.cta .btn.s{min-height:44px;font-size:var(--fs-body);padding:var(--space-12) var(--space-24)}
+/* the end of a feature page: the neighbours and the way back */
+.pager{display:flex;flex-wrap:wrap;gap:var(--space-12);justify-content:space-between;align-items:center;margin-top:var(--gap-block)}
+.pager .all{order:0}
+@media(max-width:560px){.pager{flex-direction:column;align-items:stretch}.pager .btn{text-align:center}}
+/* Inicio on one screen (round 2): from 720px up the text at the left and the game at the right, both whole above the fold; boot.js sizes
+   the loop (--hl) and the title screen (--ht) from the screen's height as well as its width. The footer is the same small block everywhere. */
+html.fit body{min-height:100svh;display:flex;flex-direction:column}
+html.fit main{flex:1;display:flex;flex-direction:column}
+.hero.fit{flex:1;display:flex;align-items:center;padding-top:calc(var(--nav) + var(--space-24));padding-bottom:var(--space-24)}
+.fit-grid{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-16) var(--space-32);align-items:center}
+.fit-txt{min-width:0;max-width:var(--measure)}
+.hero.fit h1{font-size:var(--fs-hero-fit)}
+/* v0.1.0: the name stays on one line (VT323 at --fs-hero-fit needs 8.8em): when the column is narrower than that, as at 1440px on a 2x screen where the loop takes 768px, the size follows the column (11cqi) instead of the name wrapping. */
+@supports (font-size:1cqi){.fit-txt{container-type:inline-size}.hero.fit h1{font-size:min(var(--fs-hero-fit),11cqi)}}
+.hero.fit h1 .lat{display:block;margin-top:var(--space-6);font:var(--weight-strong) clamp(15px,1.2vw,17px)/1.3 var(--font-body);color:var(--ink);text-wrap:balance}
+.hero.fit .sub{margin-top:var(--space-12);font-size:clamp(16px,1.25vw,18px);line-height:1.45}
+.hero.fit .sub a{font-weight:var(--weight-strong)}
+.hero.fit .vtag,.hero.fit .join{display:inline-block;vertical-align:middle;margin-top:var(--space-8);font-size:15px}
+.hero.fit .join a{font-size:15px;padding:var(--space-4) var(--space-12)}
+.hero.fit .vtag{margin-right:var(--space-12)}
+.hero.fit .cta{margin-top:var(--space-12)}
+@media(min-width:720px){.hero.fit .btn{font-size:16px;padding:var(--space-8) var(--space-16);min-height:40px}}
+.hero.fit .unofficial{margin-top:var(--space-12);font-size:15px;line-height:1.4}
+.more-info>summary{display:inline-block;cursor:pointer;margin-top:var(--space-6);color:var(--accent);font-weight:var(--weight-strong)}
+.more-info>summary::marker{content:""}.more-info>summary::-webkit-details-marker{display:none}
+.more-info>summary::after{content:" ▸"}.more-info[open]>summary::after{content:" ▾"}
+.more-info p{margin-top:var(--space-8)}
+.fit-media{min-width:0;width:var(--hl,352px)}
+.fit-stage{position:relative;padding-bottom:calc(var(--ht,192px) * .75 * (1 - var(--ov,.38)) + 6px)}   /* round 6: the title screen hangs below the loop by all but --ov of its height */
+.hero.fit .loop{--mw:var(--hl,352px);border:var(--outline);border-radius:var(--radius);box-shadow:var(--shadow)}
+.fit #title-frame{right:var(--space-24);top:calc(var(--hl,352px) * .5625 + 6px - var(--ht,192px) * .75 * var(--ov,.38))}   /* round 6: back on the loop's lower right corner */
+/* the ten cards under the opening (round 4; ten since WEBRND): small clip keys, the group's name under the clip. Flex, centred, so a short last row is
+   centred too. --mc is the columns: 5 up to 1279px (two rows), all ten in one row from 1200px (the 15px name "Megaevolución" is about 115px wide, so a
+   card needs about 128px; ten in the 1240px wrap are 120px, so the name is 14px at 1280px and shrinks to 13px at 1200px, and the gap is 4px), 2 on a phone; from 720px a card is at most 150px wide (--mcap), the rows stay centred. boot.js reads --mc and --mtn (the count, set by build.py on html) to size the loop. */
+:root{--mc:5;--mg:8px;--mcap:150px}
+@media(min-width:1200px){:root{--mc:var(--mtn,9);--mg:4px}}
+@media(max-width:719px){:root{--mc:2}}
+@media(min-width:720px){.mtiles{justify-self:center;width:100%;max-width:calc(var(--mc) * var(--mcap) + (var(--mc) - 1) * var(--mg))}}
+html.fit-b .hero.fit{padding-top:calc(var(--nav) + var(--space-12));padding-bottom:var(--space-12)}
+html.fit-b .fit-txt{max-width:calc(var(--measure) * 1.15)}
+html.fit-b .hero.fit .unofficial{max-width:none}
+.mtiles{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--mg)}
+.mt{position:relative;display:block;flex:0 0 calc((100% - (var(--mc) - 1) * var(--mg)) / var(--mc));min-width:0;text-decoration:none;color:var(--ink);background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-4);box-shadow:var(--shadow-small)}
+.mt-m{display:block;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-inner);background:var(--screen);position:relative}
+.mt-m video,.mt-m img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mt-m img.top{object-position:top}   /* a 4:3 picture in the 16:9 slot (Aleatorio's Ajustes page): its top, where the rows are */
+.mt-t{display:block;padding:var(--space-4) 0 var(--space-2);text-align:center;font:var(--weight-strong) 15px/1.2 var(--font-body)}
+@media(min-width:1200px){.mt-t{font-size:min(14px,calc((100vw - 196px) / 77.5))}}   /* ten in a row (WEBRND): "Megaevolución" is 7.67em wide and has to fit the card's inner width, (100vw - 40px wrap - 36px gaps) / 10 - 12px: 14px from 1280px, 13px at 1200px */
+@media(hover:hover){.mt:hover .mt-t{color:var(--accent)}}
+.mt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:719px){.mtiles{order:3}}
+
+
+
+
+
+
+@media(max-width:719px){   /* phones: one column, the game first; tablets keep the two columns */
+  .fit-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-16)}
+  .fit-media{display:contents}
+  .fit-stage{order:-1;width:var(--hl,100%)}
+  .hero.fit{padding-top:calc(var(--nav) + var(--space-16))}
+  .fit #title-frame{right:0}
+}
+@media(max-width:720px){html.js .menu-b{margin-left:auto}}   /* WEBDISCORD: the phone bar is the name and the Menú key at the right */
+/* a compact Funciones hub on phones (UX review F3): a small picture beside the text */
+@media(max-width:560px){.tiles.hub .tile{flex-direction:row;align-items:center;gap:var(--space-12)}
+  .tiles.hub .tile .mv{width:38%}.tiles.hub .tile-t{flex:1;min-width:0}.tiles.hub h3{margin-top:0}
+  .tiles.hub .tile p:not(.more){display:none}}
+/* the hub has 13 cards: the lone last one sits in the middle of its row (3 columns from 900px, 2 from 561px) */
+@media(min-width:900px){.tiles.hub>.tile:last-child:nth-child(3n+1){grid-column:2}}
+@media(min-width:561px) and (max-width:899px){.tiles.hub>.tile:last-child:nth-child(2n+1){grid-column:1/-1;width:calc(50% - var(--gap-grid) / 2);justify-self:center}}
+/* the Discord, the one red key at the end of a Funciones page (a red key of two lines: .dc) */
+.pager .go-dc{margin-left:auto}
+.btn.dc{display:inline-flex;flex-direction:column;align-items:center;gap:var(--space-2);text-align:center}
+.dc-t{display:block}
+.dc-s{display:block;font-weight:var(--weight-medium);font-size:var(--fs-small);line-height:1.25;text-wrap:balance}
+
+/* the footer on phones: room under its last line for the fixed Pausar clips key; from 721px the text keeps clear of it on its right */
+@media(max-width:720px){footer{padding-bottom:64px}}
+@media(min-width:721px){html.motion:not(.calm) .foot{padding-right:150px}}   /* the text keeps clear of the fixed Pausar clips key on its right */
+html.fit footer{margin-top:0}
+/* Inicio's tight look (round 5): boot.js adds html.tight when, at the smallest loop, the page is still taller than the screen (1024x768) */
+html.tight{--mcap:128px}
+html.tight .hero.fit .sub{font-size:15px;line-height:1.35;margin-top:var(--space-8)}
+html.tight .hero.fit .unofficial{font-size:14px;line-height:1.35;margin-top:var(--space-8)}
+html.tight .hero.fit .cta{margin-top:var(--space-6)}
+html.tight .hero.fit .vtag,html.tight .hero.fit .join{margin-top:var(--space-6)}
+html.tight .hero.fit .unofficial{margin-top:var(--space-6)}
+
+/* the sub-menu's pixel icons (round 5): 9 x 9 art at 2x, in the link's own colour */
+.subnav .ic{flex:none;width:18px;height:18px;shape-rendering:crispEdges}   /* 2x, 8px from its label */
+html.tight .hero.fit{padding-top:calc(var(--nav) + var(--space-8));padding-bottom:var(--space-8)}
+html.tight .fit-grid{row-gap:var(--space-12)}
+html.tight footer{padding-top:6px;padding-bottom:8px}
+/* the sub-menu is one row that scrolls inside itself (round 6): page.js sets .fl / .fr on the nav while there is more to the left / right, and the edge fades */
+.subnav.fl ul{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 36px);mask-image:linear-gradient(90deg,transparent 0,#000 36px)}
+.subnav.fr ul{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent 100%)}
+.subnav.fl.fr ul{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 36px,#000 calc(100% - 36px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 36px,#000 calc(100% - 36px),transparent 100%)}
+.subnav li.sep{margin-left:var(--space-12);padding-left:var(--space-12)}
+@media(min-width:1200px){.subnav a{padding-inline:var(--space-8)}}   /* WEBRND: 15 links; the row fits again from 1366px as it did with 14 */
+
+/* Light (design/light.md): a type colour per group (a fill and a darker ink that passes AA on the silver), ambient light taken from the clips,
+   and a glow around the frames. Appended to bundle.css by build.py. The group-to-type table is src/light.py; the colours are the type-* tokens. */
+:root{--amb-top:34%;--amb-low:12%}   /* how much of the clip's colour the two ambient lobes take (top right, bottom left); 12% keeps red links at 4.5:1 in the lower lobe */
+.hue-dragon{--hue:var(--type-dragon);--hue-ink:var(--type-dragon-ink)}
+.hue-normal{--hue:var(--type-normal);--hue-ink:var(--type-normal-ink)}
+.hue-fire{--hue:var(--type-fire);--hue-ink:var(--type-fire-ink)}
+.hue-electric{--hue:var(--type-electric);--hue-ink:var(--type-electric-ink)}
+.hue-water{--hue:var(--type-water);--hue-ink:var(--type-water-ink)}
+.hue-grass{--hue:var(--type-grass);--hue-ink:var(--type-grass-ink)}
+.hue-steel{--hue:var(--type-steel);--hue-ink:var(--type-steel-ink)}
+.hue-fairy{--hue:var(--type-fairy);--hue-ink:var(--type-fairy-ink)}
+.hue-ice{--hue:var(--type-ice);--hue-ink:var(--type-ice-ink)}
+.hue-psychic{--hue:var(--type-psychic);--hue-ink:var(--type-psychic-ink)}
+.hue-dark{--hue:var(--type-dark);--hue-ink:var(--type-dark-ink)}
+.hue-rock{--hue:var(--type-rock);--hue-ink:var(--type-rock-ink)}
+.hue-ground{--hue:var(--type-ground);--hue-ink:var(--type-ground-ink)}
+.hue-ghost{--hue:var(--type-ghost);--hue-ink:var(--type-ghost-ink)}
+@property --amb{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+html{transition:--amb 800ms ease}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 85% 58% at 78% -6%,color-mix(in srgb,var(--amb) var(--amb-top),transparent),transparent 74%),radial-gradient(ellipse 60% 50% at 0% 106%,color-mix(in srgb,var(--amb) var(--amb-low),transparent),transparent 72%)}
+/* cards: the clip's own colour as a glow when pointed at, and the group's type colour on the name then (no colour bar under the cards: the user took it out) */
+.mt{--glow:transparent;overflow:visible}
+.mt-t{transition:color var(--dur-state)}
+@media(hover:hover){.mt:hover .mt-t{color:var(--hue-ink)}}
+.mt:hover,.mt:focus-visible{box-shadow:var(--shadow-small),0 0 28px 3px color-mix(in srgb,var(--glow) 85%,transparent)}
+/* the opening and every headline's picture glow with their own colour */
+.hero.fit .loop{box-shadow:var(--shadow),28px 0 72px 4px color-mix(in srgb,var(--glow,transparent) 55%,transparent)}   /* leans away from the text column: the red links beside the loop keep 4.5:1 */
+.hl .frame,.pick-f.frame{box-shadow:0 0 0 1px color-mix(in srgb,var(--glow,transparent) 70%,transparent),0 10px 48px -12px color-mix(in srgb,var(--glow,transparent) 70%,transparent)}   /* 70%: a caption right under the frame keeps 4.5:1 */
+.tile .mv{box-shadow:0 8px 28px -10px color-mix(in srgb,var(--glow,transparent) 90%,transparent)}
+/* type colours as accents on every group page */
+body[class*="hue-"] .kick{color:var(--hue-ink)}
+body[class*="hue-"] .sec-head :is(h1,h2) em{color:var(--hue-ink);background-image:linear-gradient(var(--hue) 0 0)}
+body[class*="hue-"] .subnav a[aria-current]{background:var(--hue-ink)}
+body[class*="hue-"] .hl{background-image:linear-gradient(var(--hue) 0 0);background-size:100% 7px;background-repeat:no-repeat}
+body[class*="hue-"] .tile{box-shadow:inset 0 5px 0 var(--hue)}
+body[class*="hue-"] .btn.s[aria-pressed="true"]{background:var(--hue-ink);color:#fff;border-color:var(--ink)}
+body[class*="hue-"] .also h3{box-shadow:inset 4px 0 0 var(--hue);padding-left:var(--space-8)}
+body[class*="hue-"] .pager .btn.s{box-shadow:inset 0 -4px 0 var(--hue)}
+body{background:transparent}
+/* under 1100px the text spans the screen, so the room is not lit there (red text on the silver has no contrast to spare); frames still glow */
+@media(max-width:1099px){body::before{display:none}}
+/* a level chart's top labels reach the box's top edge: no colour stripe behind them */
+body[class*="hue-"] .tile:has(.bars){box-shadow:none}
+body[class*="hue-"] .hl:has(.bars){background-image:none}
+
+/* Cover (design/cover.md): layers behind the opening, the name as a lockup, the red key leading the links, and on group pages a chapter
+   number and (on four of them) a banner clip. Appended after light.css by build.py; the markup comes from src/cover.py. */
+:root{--ex:1.45em}   /* EX:Vent against the page's hero size (the label tab over it is .52em): the brand, but no taller than the red key and the text beside it can balance */
+/* the opening: a Mega scene runs behind the loop, full bleed to the right, faded into the page toward the text */
+.hero.fit{position:relative}
+.hero.fit>.wrap{position:relative;z-index:1}
+.bd{position:absolute;z-index:0;top:0;right:0;bottom:calc(var(--space-24) + 118px);width:min(66%,1000px);pointer-events:none;background:var(--screen);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 52%),linear-gradient(180deg,#000 78%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 52%),linear-gradient(180deg,#000 78%,transparent);mask-composite:intersect}
+.bd video{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+@media(max-width:719px){.bd{width:100%;bottom:auto;height:min(62vw,300px);top:calc(var(--nav) + 0px);-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}}
+/* the scene runs under the words, as Portada had it (at the text's right end it is 27% strong at 1440, 55% at 1280, and whole from 1024 down). Two things keep the words readable without moving them:
+   a soft scrim in the page's silver behind the text column where the scene is strong (--scrim: none from 1400px up, light from 1280, heavier under that), so the scene under plain ink never passes about 40%;
+   and an opaque plate of the page's silver, as tall as its line, under each red link, because red on silver has no contrast to spare (4.58:1). */
+.hero.fit{--scrim:0}
+@media(min-width:720px) and (max-width:1279px){.hero.fit{--scrim:.62}}   /* up to 1279px a short screen gives the words a wide column and the scene is whole under their ends (measured at 1100x720: black text 1.9:1 with the lighter scrim) */
+@media(min-width:1280px) and (max-width:1399px){.hero.fit{--scrim:.32}}
+@media(min-width:720px){
+  .hero.fit .fit-txt{position:relative}
+  .hero.fit .fit-txt::before{content:"";position:absolute;z-index:-1;inset:calc(var(--space-16)*-1) calc(var(--space-32)*-1) calc(var(--space-16)*-1) calc(var(--space-16)*-1);background:var(--bg);opacity:var(--scrim);pointer-events:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--space-16),#000 calc(100% - var(--space-32)),transparent),linear-gradient(180deg,transparent,#000 var(--space-16),#000 calc(100% - var(--space-16)),transparent);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent,#000 var(--space-16),#000 calc(100% - var(--space-32)),transparent),linear-gradient(180deg,transparent,#000 var(--space-16),#000 calc(100% - var(--space-16)),transparent);mask-composite:intersect}
+}
+.hero.fit .fit-txt :is(.sub,.unofficial p) a{background:var(--bg);padding:.12em .14em;margin:0 -.14em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero.fit .fit-txt a .zh-t{background:var(--bg);padding:.08em 0}   /* the Chinese name inside a link is set in a taller font: its own box carries the plate too */
+/* the name: a label tab over EX:Vent with a hard shadow; the version is a chip */
+.hero.fit h1{line-height:.9}
+.hero.fit h1 .pre{display:table;font-size:.52em;line-height:1;background:var(--ink);color:var(--on-dark);padding:.12em .42em .06em;border-radius:var(--radius-label);margin-bottom:.2em}
+.hero.fit h1 em{display:inline-block;font-size:var(--ex);font-style:normal;color:var(--accent);text-shadow:2px 2px 0 var(--ink);text-decoration:none;border:0;letter-spacing:-.01em;line-height:.8;vertical-align:top}
+.hero.fit h1 .vchip{display:inline-block;vertical-align:top;margin:.2em 0 0 var(--space-12);font:var(--weight-strong) 13px/1 var(--font-body);color:var(--ink);border:var(--outline-small);border-radius:var(--radius-label);padding:4px 7px;background:var(--surface)}
+/* the way in: the red key, and the Discord link beside it */
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8) var(--space-16);margin-top:var(--space-12)}
+.hero.fit .path :is(.cta,.join){margin:0}
+.hero.fit .path .btn{font-size:20px;padding:var(--space-8) var(--space-24);min-height:48px}
+/* group pages: a chapter number in the kicker; on a page with a banner, the clip at the right of the head, fading into the page */
+.sec>.wrap{position:relative}
+.bn{position:absolute;z-index:0;top:0;right:0;width:min(58%,700px);height:var(--banner);overflow:hidden;background:var(--screen);border-radius:0 var(--radius) var(--radius) 0;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 46%);mask-image:linear-gradient(90deg,transparent 0,#000 46%)}
+.bn video{width:100%;height:100%;object-fit:cover;display:block}
+.bn+.sec-head{position:relative;z-index:1;min-height:var(--banner)}   /* only a head with a banner keeps the banner's height: any other head (Cambios, Arreglos, nine group pages) is as tall as its words */
+.bn+.sec-head h1,.bn+.sec-head .lead{max-width:52%}
+.kick .no{display:inline-block;background:var(--ink);color:var(--on-dark);padding:2px 6px;border-radius:var(--radius-label);margin-right:6px;font-size:.9em}
+@media(max-width:719px){.bn{width:100%;height:120px;border-radius:var(--radius);-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 76%);mask-image:linear-gradient(180deg,#000 30%,transparent 76%)}.bn+.sec-head{padding-top:96px;min-height:0}   /* the clip is gone by 91px: the kicker at 96px sits on the plain page and keeps its contrast */
+.bn+.sec-head h1,.bn+.sec-head .lead{max-width:100%}}
+/* decorative clips: no control bar, no tab stop, even when the page shows posters only (reduced motion) */
+.bd video::-webkit-media-controls,.bn video::-webkit-media-controls,.bd video::-webkit-media-controls-enclosure,.bn video::-webkit-media-controls-enclosure{display:none!important}
+
+/* Guía (GUIDEES P1; layout GUIDEDESIGN 12-01): the walkthrough and quest guide. Shipped after Cover, and only while src/guide.json is on (or a preview build asks for it).
+   Components: GuideHub (.g-secs, .g-info: guia.html), GuideIndex (.g-chapters: the Misiones page), ChapterSteps (.g-steps), QuestCard (.g-quest), Notice (.g-notice), FilterBar (.g-filters), Search (.g-search),
+   the chapter row (.g-bar, in the sub-menu's look), the contents list (.g-toc, from 1100px) and the next-chapter box (.g-next).
+   Tokens only; no new colour, no icon. The one red thing in a box is its kicker.
+   Reading column: .g-body is 610px, about 70-80 characters of 16px body text a line; every block of a chapter (notice, intro, filters, steps, quests, pager) shares its edges. */
+/* Compact pass (GUIDEDESIGN part 3, user 12-02 "fonts too big, margins and paddings too big, not centered"): the guide redeclares the size and gap
+   tokens on its own section (so the head, the lead and the buttons inside shrink with it; the rest of the site keeps the tokens), and the page is
+   one centred box: the reading column (610px, about 70-80 characters of body text a line) plus, from 1100px, a 40px gap and the contents list (280px); literal sizes, as build.py allows only tokens as variables */
+.g-page{--fs-body:16px;--fs-small:14px;--fs-label:12px;--fs-lead:17px;--fs-tile:18px;--fs-stat:24px;--fs-headline:clamp(28px,2.4vw,34px);--fs-section:clamp(36px,3.4vw,46px);
+  --gap-section:28px;--gap-block:12px;--gap-head:14px;font-size:var(--fs-body);line-height:1.5}
+@media(max-width:520px){.g-page{--fs-body:15px;--fs-small:13.5px;--fs-lead:16px;--fs-tile:17px;--fs-section:34px;--fs-headline:28px;--gap-section:24px;--gap-block:10px}}
+.g-page>.wrap{max-width:610px}
+.g-home>.wrap{max-width:930px}
+@media(min-width:1100px){.g-chap>.wrap:has(.g-toc){max-width:930px}}
+.g-page .sec-head :is(h1,h2){margin-top:var(--space-4)}
+.g-page .sec-head .lead{margin-top:var(--space-6);line-height:1.45}
+.g-page{padding-bottom:var(--gap-section)}
+.g-page :is(h1,h2,h3){font-variant-ligatures:none}
+.g-page .wrap>*+*{margin-top:var(--gap-block)}
+.g-page .wrap>.sec-head{margin-top:0}
+.g-page h2{font-size:var(--fs-headline);line-height:1.05;margin-top:var(--gap-section);margin-bottom:0}
+.g-count{font:var(--weight-strong) var(--fs-small)/1 var(--font-body);letter-spacing:.04em;color:var(--ink-dim);vertical-align:.4em;margin-left:var(--space-8)}
+.g-page p a,.g-page li a{overflow-wrap:anywhere}
+.g-page a:not(.btn){font-weight:var(--weight-medium)}
+
+/* The reading column and, from 1100px, the contents beside it */
+.g-body{max-width:610px}
+.g-body>*+*{margin-top:var(--gap-block)}
+.g-body>h2+*,.g-page .wrap>h2+*{margin-top:var(--space-12)}
+.g-intro{line-height:1.5}
+.g-intro>p{max-width:35em}   /* the chapter's opening has no box padding: its lines stop at about 80 characters */
+.g-intro>*+*{margin-top:var(--space-8)}
+.g-toc{display:none}
+@media(min-width:1100px){
+  .g-cols{display:grid;grid-template-columns:minmax(0,610px) 280px;column-gap:40px;align-items:start}
+  .g-cols:not(:has(.g-toc)){grid-template-columns:minmax(0,610px)}
+  .g-toc{display:block;position:sticky;top:calc(var(--nav) + 44px + var(--space-16));max-height:calc(100vh - var(--nav) - 44px - var(--space-32));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-8) var(--space-12) var(--space-4)}
+}
+.g-toc-h{font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:var(--space-6)}
+.g-toc ol{list-style:none;padding:0;margin:0}
+.g-toc li{border-top:1px solid var(--line-soft)}
+.g-page .g-toc a{display:flex;align-items:center;min-height:44px;padding:var(--space-4) 0;font:var(--weight-body) var(--fs-small)/1.3 var(--font-body);color:var(--ink);text-decoration:none;overflow-wrap:break-word}
+.g-page .g-toc a:hover{text-decoration:underline}
+.g-toc li.is-done a{color:var(--ink-dim)}
+.g-toc li.is-done a>span::after{content:" · Hecha";font:var(--weight-strong) var(--fs-label)/1 var(--font-body);letter-spacing:.04em}
+
+/* The chapter row under the menu: the sub-menu's look (bundle .subnav), the chapters before and after after a divider */
+.g-bar a{display:block;font-weight:var(--weight-medium);padding-inline:var(--space-8)}
+.g-bar ul{gap:var(--space-2)}
+.g-bar a>[aria-hidden]{margin-inline:var(--space-2)}
+@media(max-width:520px){.g-bar a{padding-inline:var(--space-8)}.g-bar-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+/* Notice: ONE box per chapter (decision 3a) about the settings that change the guide's numbers and teams. Calm: small text, one ink rule, the kicker its only red */
+.g-notice{background:var(--surface);border:var(--outline-small);border-left:var(--space-4) solid var(--ink);border-radius:var(--radius);padding:var(--space-8) var(--space-16) var(--space-12)}
+.g-notice .kick{margin-bottom:var(--space-4)}
+.g-notice-lead{font-weight:var(--weight-medium);line-height:1.45}
+.g-notice ul{list-style:none;margin:var(--space-6) 0 0;padding:0;font-size:var(--fs-small);line-height:1.45}
+.g-notice li+li{margin-top:var(--space-4)}
+.g-notice-foot{margin-top:var(--space-6);color:var(--ink-dim);font-size:var(--fs-small);line-height:1.45}
+.g-notice-x{margin-top:var(--space-8);border-top:1px solid var(--line-soft);padding-top:var(--space-8);font-size:var(--fs-small);line-height:1.45}
+.g-notice-x>*+*{margin-top:var(--space-6)}
+
+/* GUIDEHUB (user 12-02): guia.html is a hub. Section cards (.g-sec): one equal box per section, the whole box is the link (title, one line, an arrow).
+   The notice and "Cómo usarla" there (.g-info) are notes, not sections: no box, no surface, small text behind a thin rule, under a hairline. */
+.g-secs ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-8)}
+@media(min-width:720px){.g-secs ul{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:var(--space-12)}}
+.g-page a.g-sec{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "s a";column-gap:var(--space-12);row-gap:var(--space-2);align-items:center;height:100%;min-height:64px;
+  background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-12) var(--space-16);color:var(--ink);text-decoration:none;font-weight:var(--weight-body)}
+.g-page a.g-sec:hover{background:var(--surface-2)}
+.g-page a.g-sec:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.g-sec-t{grid-area:t;align-self:end;font:var(--weight-strong) var(--fs-tile)/1.2 var(--font-body);overflow-wrap:break-word}
+.g-sec-s{grid-area:s;align-self:start;font:var(--weight-body) var(--fs-small)/1.4 var(--font-body);color:var(--ink-dim);overflow-wrap:break-word}
+.g-sec-a{grid-area:a;font:var(--weight-strong) var(--fs-tile)/1 var(--font-body);color:var(--ink-dim)}
+.g-sec:hover .g-sec-a{color:var(--ink)}
+.g-page .wrap>.g-info{margin-top:var(--gap-section)}
+.g-info{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-16);border-top:1px solid var(--line-soft);padding-top:var(--space-16)}
+@media(min-width:900px){.g-info{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--space-32)}}
+.g-info :is(.g-notice,.g-howbox){background:none;border:0;border-left:2px solid var(--line-soft);border-radius:0;padding:0 0 0 var(--space-12)}
+.g-info .kick{color:var(--ink-dim)}
+.g-info .g-notice-lead{font-size:var(--fs-small)}
+.g-find>.g-res{margin-top:var(--space-8)!important}
+.g-res>.g-iql{margin-top:0}
+/* Misiones page: the chapters as boxes, two in a row from 900px */
+.g-howbox{background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-8) var(--space-16) var(--space-12)}
+.g-howbox .kick{margin-bottom:var(--space-4)}
+.g-how{padding-left:var(--space-16);line-height:1.45;font-size:var(--fs-small)}
+.g-how li+li{margin-top:var(--space-4)}
+.g-chapters{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-8)}
+.g-ch a{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"n t" "n s" "n c";column-gap:var(--space-12);row-gap:var(--space-2);height:100%;background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-8) var(--space-16) var(--space-8) var(--space-12);color:var(--ink);text-decoration:none;font-weight:var(--weight-body)}
+.g-ch a:hover{background:var(--surface-2)}
+.g-n{grid-area:n;font:var(--weight-strong) var(--fs-stat)/1 var(--font-body);color:var(--ink-dim);min-width:2ch;align-self:start}
+.g-t{grid-area:t;font:var(--weight-strong) var(--fs-tile)/1.15 var(--font-body);overflow-wrap:break-word}
+.g-s{grid-area:s;font-size:var(--fs-small);line-height:1.4;color:var(--ink-dim);overflow-wrap:break-word}
+.g-c{grid-area:c;margin-top:var(--space-2);font:var(--weight-medium) var(--fs-label)/1.2 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim)}
+.g-ch:has(.g-c.all-done) .g-n{color:var(--ink)}
+@media(min-width:900px){.g-chapters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* Search and the index of every quest */
+.g-search{display:grid;gap:var(--space-4)}
+.g-search label{font-weight:var(--weight-strong)}
+.g-search .g-count{vertical-align:baseline;margin-left:var(--space-4)}
+.g-find>.g-idx{margin-top:var(--space-8)!important}
+.g-search input,.g-qs input{font:var(--weight-body) var(--fs-body)/1 var(--font-body);min-height:44px;padding:var(--space-8) var(--space-12);border:var(--outline-small);border-radius:var(--radius);background:var(--surface);color:var(--ink);width:100%}
+.g-search input:focus-visible,.g-qs input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.g-qs{display:flex;gap:var(--space-6);max-width:610px;margin-bottom:var(--space-8)}
+.g-qs input{flex:1 1 auto;min-width:0}
+.g-qs .btn{flex:none;min-height:44px}
+@media(min-width:720px){.g-qs{max-width:400px}}
+.g-idx{margin-top:var(--space-12)!important}
+.g-idx>summary{list-style:none;cursor:pointer}
+.g-idx>summary::-webkit-details-marker{display:none}
+.g-iql{list-style:none;padding:0;margin-top:var(--space-12);columns:2 300px;column-gap:var(--space-24)}
+.g-iq{break-inside:avoid;margin-bottom:var(--space-12)}
+.g-iqh{font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:var(--space-6)}
+.g-iq ul{list-style:none;padding:0}
+.g-iq li{padding:var(--space-2) 0;border-top:1px solid var(--line-soft);font-size:var(--fs-small);line-height:1.4;overflow-wrap:break-word}
+.g-fcount{font-size:var(--fs-small);color:var(--ink-dim);min-height:1.4em}
+
+/* Filters: shown by the script only (without it every quest stays visible). One row per filter: a label column, then its keys */
+.g-filters{background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-8) var(--space-12)}
+.g-filters>summary{list-style:none;cursor:pointer}
+.g-filters>summary::-webkit-details-marker{display:none}
+.g-filters[open]>summary{margin-bottom:var(--space-8)}
+@media(min-width:720px){.g-filters>summary{display:none}.g-filters[open]>summary{margin-bottom:0}}
+.g-fbody{display:grid;gap:var(--space-4)}
+.g-fg{display:flex;align-items:center;gap:var(--space-4) var(--space-12)}
+.g-fl{flex:0 0 var(--space-96);font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim)}
+.g-fb{display:flex;flex-wrap:wrap;gap:var(--space-6);align-items:center;min-width:0}
+.g-filters .btn.s[aria-pressed="true"]{background:var(--surface-3);color:var(--on-dark)}
+.g-filters .btn.s[aria-pressed="true"]:hover{background:var(--surface-3)}
+.g-fx .g-fb{gap:0 var(--space-16)}
+.g-fx label{display:inline-flex;align-items:center;gap:var(--space-8);min-height:44px;cursor:pointer;font-size:var(--fs-small)}
+.g-filters input[type=checkbox],.g-done input{width:20px;height:20px;accent-color:var(--ink);flex:none}
+.g-fcount:empty{display:none}
+@media(max-width:520px){.g-fg{flex-direction:column;align-items:flex-start}.g-fl{flex:none}.g-fl:empty{display:none}}
+
+/* Chapter steps */
+.g-steps{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-6)}
+.g-step{background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-8) var(--space-16) var(--space-12);line-height:1.5}
+.g-step.opt{background:var(--surface-2)}
+.g-step>*+*{margin-top:var(--space-6)}
+.g-step>:is(.g-unlocks,.g-closes){margin-top:var(--space-8)}
+.g-step-h{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}
+.g-step-n{font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.g-label{font:var(--weight-strong) var(--fs-small)/1.3 var(--font-body)}
+.g-unlocks ul,.g-closes ul{list-style:none;padding:0;margin-top:var(--space-4)}
+.g-qli{padding:var(--space-4) 0;border-top:1px solid var(--line-soft);font-size:var(--fs-small);line-height:1.45}
+.g-qli .g-chips{margin-left:var(--space-4)}
+.g-closes{border-left:var(--border-box) solid var(--ink);padding-left:var(--space-8)}
+
+/* Chips: kind, starter, character, missable, post-game; "Hecha" once ticked */
+.g-chips{display:inline-flex;flex-wrap:wrap;gap:var(--space-4);vertical-align:middle}
+.g-chip{display:inline-block;font:var(--weight-medium) var(--fs-label)/1.2 var(--font-body);letter-spacing:.03em;padding:1px var(--space-4);border:var(--outline-small);border-radius:var(--radius-label);background:var(--surface);color:var(--ink);white-space:nowrap}
+.g-chip.warn{background:var(--surface-3);color:var(--on-dark)}
+.g-donechip{display:none}
+.is-done .g-donechip{display:inline-block;background:var(--surface-2)}
+
+/* Quest card: closed until opened; its title is the summary. The marker keeps its own column, so a wrapped title and the chips line up under the title */
+.g-quests{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-6)}
+.g-quest{min-width:0;background:var(--surface);border:var(--outline-small);border-radius:var(--radius)}
+.g-quest[open]{margin-block:var(--space-6)}
+.g-quest>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:var(--space-12) minmax(0,1fr);gap:var(--space-2) var(--space-8);align-items:baseline;padding:var(--space-8) var(--space-12);min-height:44px;box-sizing:border-box;border-radius:var(--radius)}
+.g-quest>summary::-webkit-details-marker{display:none}
+.g-quest>summary::before{content:"+";grid-row:1;font:var(--weight-strong) var(--fs-lead)/1.25 var(--font-body)}
+.g-quest[open]>summary::before{content:"\2212"}
+.g-quest>summary:hover{background:var(--surface-2)}
+.g-quest>summary h3{grid-column:2;font:var(--weight-strong) var(--fs-lead)/1.25 var(--font-body);min-width:0;overflow-wrap:break-word;text-wrap:pretty}
+.g-quest>summary>.g-chips{grid-column:2}
+@media(min-width:720px){
+  .g-quest>summary{grid-template-columns:var(--space-12) minmax(0,1fr) auto;padding:var(--space-8) var(--space-12)}
+  .g-quest>summary>.g-chips{grid-column:3;grid-row:1;justify-content:flex-end;align-self:center;max-width:calc(var(--space-96)*2.5)}
+}
+.g-quest[open]>summary{border-bottom:1px solid var(--line-soft);border-radius:var(--radius) var(--radius) 0 0}
+.g-quest:target,.g-quest.is-target{outline:2px solid var(--accent);outline-offset:2px}
+.g-quest.is-done>summary h3{color:var(--ink-dim)}
+.g-qb{padding:var(--space-12) var(--space-16);line-height:1.5}
+.g-qb>*+*{margin-top:var(--space-8)}
+.g-qb>:is(h4,h5){margin-top:var(--space-16)}
+.g-qb>:is(h4,h5)+*{margin-top:var(--space-4)}
+.g-qb>:is(.g-tbl,.g-widget,aside,blockquote,hr){margin-top:var(--space-12)}
+.g-qb>.g-note+.g-note{margin-top:var(--space-6)}
+.g-qb :is(ul,ol){padding-left:var(--space-16)}
+.g-qb li+li{margin-top:var(--space-4)}
+.g-qb li>:is(ul,ol){margin-top:var(--space-4)}
+.g-qb h4{font:var(--weight-strong) var(--fs-body)/1.3 var(--font-body)}
+.g-qb h5{font:var(--weight-strong) var(--fs-small)/1.3 var(--font-body);color:var(--ink-dim)}
+.g-qb blockquote{border-left:var(--border-box) solid var(--ink);padding-left:var(--space-12);color:var(--ink-dim)}
+.g-qb hr{border:0;border-top:1px solid var(--line-soft)}
+.g-qb code{font-family:var(--font-body);background:var(--surface-2);padding:0 var(--space-4);border-radius:var(--radius-label)}
+.g-qb :is(p,li){overflow-wrap:anywhere}
+.g-note{background:var(--surface-2);border-radius:var(--radius-inner);padding:var(--space-6) var(--space-12);font-size:var(--fs-small);line-height:1.45}
+.g-done{display:none}
+html.js .g-done{display:block;margin-top:var(--space-8);padding-top:0;border-top:1px solid var(--line-soft)}
+.g-done label{display:inline-flex;align-items:center;gap:var(--space-8);min-height:44px;cursor:pointer;font-weight:var(--weight-strong)}
+.g-hide{display:none!important}
+@media(max-width:520px){
+  .g-notice,.g-howbox{padding:var(--space-8) var(--space-12) var(--space-12)}
+  .g-step{padding:var(--space-8) var(--space-12) var(--space-12)}
+  .g-qb{padding:var(--space-8) var(--space-12) var(--space-12)}
+  .g-quest>summary{padding:var(--space-8) var(--space-12)}
+  .g-ch a{padding:var(--space-8) var(--space-12) var(--space-8) var(--space-8)}
+}
+
+/* Tables: a wide one scrolls sideways inside its own box (a two-column one on a phone too); under 720px a row of three or more columns becomes a small card (each cell names its column).
+   Cells break only between words (a column is never narrower than its longest word) */
+.g-tbl{overflow-x:auto;border:var(--outline-small);border-radius:var(--radius-inner);background:var(--surface);max-width:100%}
+.g-tbl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.g-tbl table{border-collapse:collapse;width:100%;font-size:var(--fs-small);line-height:1.4}
+.g-tbl th{text-align:left;vertical-align:bottom;background:var(--surface-2);font-weight:var(--weight-strong);padding:var(--space-6) var(--space-8);white-space:nowrap}
+.g-tbl td{padding:var(--space-4) var(--space-8);border-top:1px solid var(--line-soft);vertical-align:top}
+.g-tbl :is(td,th){overflow-wrap:break-word}
+@media(max-width:719px){
+  .g-tbl:has(>table:is(.c3,.c4,.c5,.c6,.c7,.c8,.c9)){overflow:visible;border:0;background:none}
+  .g-tbl table:not(:is(.c3,.c4,.c5,.c6,.c7,.c8,.c9)) :is(th,td){white-space:normal;hyphens:auto}
+  .g-tbl table.c3,.g-tbl table.c4,.g-tbl table.c5,.g-tbl table.c6,.g-tbl table.c7,.g-tbl table.c8,.g-tbl table.c9{display:block}
+  .g-tbl table:is(.c3,.c4,.c5,.c6,.c7,.c8,.c9) :is(tbody,tr,td){display:block}
+  .g-tbl table:is(.c3,.c4,.c5,.c6,.c7,.c8,.c9) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .g-tbl table:is(.c3,.c4,.c5,.c6,.c7,.c8,.c9) tr{border:var(--outline-small);border-radius:var(--radius-inner);background:var(--surface);padding:var(--space-2) 0}
+  .g-tbl table:is(.c3,.c4,.c5,.c6,.c7,.c8,.c9) tr+tr{margin-top:var(--space-6)}
+  .g-tbl table:is(.c3,.c4,.c5,.c6,.c7,.c8,.c9) td{border:0;padding:var(--space-2) var(--space-8)}
+  .g-tbl table:is(.c3,.c4,.c5,.c6,.c7,.c8,.c9) td::before{content:attr(data-label);display:block;font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim)}
+  .g-tbl table:is(.c3,.c4,.c5,.c6,.c7,.c8,.c9) td:empty{display:none}
+}
+
+/* Solver slots (a widget fills its box; without a script the manual text above it already says it all) */
+.g-widget{background:var(--surface-2);border:var(--outline-small);border-radius:var(--radius-inner);padding:var(--space-8) var(--space-12)}
+.g-wt{font:var(--weight-strong) var(--fs-body)/1.3 var(--font-body)}
+.g-wo{margin-top:var(--space-8)!important;font-size:var(--fs-lead)}
+
+/* Helpers (GUIDEES P1b): the inputs, the Celadon digits, Primo's rows, Janine's answer and the Forest of Time stepper (shared look: surface boxes, ink outlines; the accent only for a warning or the marked exit) */
+.g-widget :is(select,input,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.g-wf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--space-8) var(--space-12);align-items:end;margin-top:var(--space-8)}
+.g-wfi{display:grid;gap:var(--space-4);min-width:0}
+.g-wf label{font-size:var(--fs-small);font-weight:var(--weight-strong)}
+.g-wf :is(select,input){width:100%;box-sizing:border-box;font:var(--weight-body) var(--fs-body)/1 var(--font-body);min-height:44px;padding:var(--space-8) var(--space-12);border:var(--outline-small);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+.g-wf input.g-wtid{max-width:11ch;font-weight:var(--weight-strong);letter-spacing:.08em}
+.g-wf input[aria-invalid=true]{border-color:var(--accent)}
+.g-wh{margin-top:var(--space-8)!important;max-width:72ch;font-size:var(--fs-small);line-height:1.45;color:var(--ink-dim)}
+.g-wh strong{color:var(--ink)}
+.g-we{margin-top:var(--space-8)!important;font-size:var(--fs-small);font-weight:var(--weight-strong);color:var(--accent)}
+.g-wsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.g-wk{margin-top:var(--space-12);font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim)}
+.g-wd{list-style:none;padding:0;margin:var(--space-12) 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-6)}
+.g-wd li{display:flex;align-items:baseline;gap:var(--space-12);padding:var(--space-6) var(--space-12);background:var(--surface);border:var(--outline-small);border-radius:var(--radius-inner);min-width:0}
+.g-wd b{font:var(--weight-strong) var(--fs-lead)/1 var(--font-body);min-width:1.2ch}
+.g-wd small{margin-left:auto;font-size:var(--fs-label);letter-spacing:.06em;color:var(--ink-dim)}
+@media(min-width:560px){.g-wd{grid-template-columns:repeat(5,minmax(0,1fr))}.g-wd li{display:grid;justify-items:center;gap:var(--space-2);text-align:center;padding:var(--space-8) var(--space-4)}.g-wd small{margin-left:0}}
+.g-wl{list-style:none;padding:0;margin:var(--space-8) 0 0;display:grid;gap:var(--space-8)}
+.g-wrow{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-8);padding:var(--space-12);background:var(--surface);border:var(--outline-small);border-radius:var(--radius-inner)}
+.g-wrn{font-weight:var(--weight-strong);line-height:1.3}
+.g-wph{display:grid;gap:var(--space-4);align-content:start;min-width:0}
+.g-wpn{font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim)}
+.g-ww{display:grid;gap:var(--space-2);padding:var(--space-4) var(--space-8);border:1px solid var(--line-soft);border-radius:var(--radius-inner);background:var(--surface-2);min-width:0}
+.g-ww small{font-size:var(--fs-label);line-height:1.3;letter-spacing:.04em;color:var(--ink-dim)}
+@media(min-width:720px){.g-wrow{grid-template-columns:repeat(2,minmax(0,1fr))}.g-wrn{grid-column:1/-1}}
+.g-wdet{margin-top:var(--space-12)}
+.g-wdet>summary{cursor:pointer;font-weight:var(--weight-strong);min-height:44px;display:flex;align-items:center}
+.g-wres{margin-top:var(--space-12);padding:var(--space-12) var(--space-16);background:var(--surface);border:var(--outline-small);border-left:var(--space-6) solid var(--ink);border-radius:var(--radius-inner)}
+.g-wwho{font:var(--weight-strong) var(--fs-tile)/1.2 var(--font-body);margin-top:var(--space-4)}
+.g-wwho small{display:block;margin-top:var(--space-4);font:var(--weight-body) var(--fs-small)/1.4 var(--font-body);color:var(--ink-dim)}
+td.g-hit{outline:2px solid var(--ink);outline-offset:-2px;font-weight:var(--weight-strong)}
+/* forest route (P1c): one game capture per exit, a DS top screen (256x192) shown at 1x, pixelated; text beside it from 560px, below it on a phone */
+.g-wfr{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-12);align-items:center}
+@media(min-width:560px){.g-wfr.has-pic{grid-template-columns:auto minmax(0,1fr)}}
+.g-wfr .g-wk{margin-top:0}
+.g-wpic{min-width:0}
+.g-wpic img{display:block;box-sizing:content-box;width:256px;height:192px;max-width:none;image-rendering:pixelated;border:var(--outline-small);border-radius:var(--radius-inner);background:var(--screen)}
+.g-wpic img[hidden]{display:none}
+.g-wnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);margin-top:var(--space-12)}
+.g-wnav .btn{text-align:center}
+.g-wnav .btn:disabled{opacity:.4;cursor:default}
+.g-wdots{display:flex;flex-wrap:wrap;gap:var(--space-6);margin-top:var(--space-8)}
+.g-wdot{width:44px;padding-inline:0!important;text-align:center}
+.g-wdot[aria-pressed=true],.g-wdot[aria-pressed=true]:hover{background:var(--ink);color:var(--surface)}
+.g-widget :is(.g-wl,.g-wd){padding:0}
+@media print{.g-widget[data-on]{display:none}}
+
+/* The English guide's one aside (the Forest of Time route) */
+.g-qb aside{background:var(--surface-2);border:var(--outline-small);border-radius:var(--radius-inner);padding:var(--space-8) var(--space-12)}
+.g-qb aside>*+*{margin-top:var(--space-6)}
+.g-qb aside details>summary{cursor:pointer;font-weight:var(--weight-strong);min-height:44px;display:flex;align-items:center}
+.forest-route-eyebrow{font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.g-qb aside h3{font:var(--weight-strong) var(--fs-tile)/1.15 var(--font-body)}
+
+/* A name still to be decided, in a preview build only (a release build refuses it) */
+.g-tbd{outline:2px dashed var(--ink);outline-offset:1px;background:var(--surface-2)}
+
+/* End of a chapter: the next chapter as a box, then the pager (previous, next, Discord) */
+.g-next{display:grid;gap:var(--space-2);background:var(--surface);border:var(--outline-small);border-radius:var(--radius);padding:var(--space-8) var(--space-16) var(--space-12);color:var(--ink);text-decoration:none}
+.g-body>.g-next{margin-top:var(--gap-section)}
+.g-next:hover{background:var(--surface-2)}
+.g-next-k{font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim)}
+.g-next-t{font:var(--weight-strong) var(--fs-tile)/1.2 var(--font-body);overflow-wrap:break-word}
+.g-next-s{font:var(--weight-body) var(--fs-small)/1.45 var(--font-body);color:var(--ink-dim);overflow-wrap:break-word}
+.g-page .pager{margin-top:var(--gap-block)}
+
+/* "Cambio en EX:Vent" (:::cambio): what our version changes, where it happens (a quest, a step, an intro). Calm and distinct from the notice:
+   surface-2, a thin ink outline, the label inverted (ink on silver reversed), no red */
+.g-cambio{background:var(--surface-2);border:var(--outline-small);border-radius:var(--radius-inner);padding:var(--space-8) var(--space-12);line-height:1.5}
+.g-cambio>*+*{margin-top:var(--space-6)}
+.g-cambio-k{display:inline-block;font:var(--weight-strong) var(--fs-label)/1.2 var(--font-body);letter-spacing:.04em;background:var(--surface-3);color:var(--on-dark);padding:var(--space-2) var(--space-6);border-radius:var(--radius-label)}
+.g-cambio :is(ul,ol){padding-left:var(--space-16)}
+.g-cambio li+li{margin-top:var(--space-4)}
+:is(.g-qb,.g-step,.g-intro,.g-notice-x,.g-ajs)>.g-cambio{margin-top:var(--space-12)}
+:is(.g-qb,.g-step,.g-intro,.g-ajs)>.g-cambio+*{margin-top:var(--space-12)}
+
+/* Pictures: one alone is a figure, two or more in a paragraph sit side by side (stacked on a phone). A DS frame (256 wide) stays at a whole
+   multiple of its size: 1x (part 3: a single one was 2x, 384px tall; now its caption sits beside it from 720px), the frame outside the 256; pixelated, never smoothed */
+.g-fig{margin:0;max-width:100%}
+.g-fig img{display:block;max-width:100%;height:auto;border:var(--outline-small);border-radius:var(--radius-inner);background:var(--screen)}
+.g-fig img.ds{box-sizing:content-box;width:256px;max-width:none;image-rendering:pixelated}
+@media(min-width:720px){.g-fig.one:has(figcaption){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--space-16);align-items:start}.g-fig.one figcaption{margin-top:0}}
+.g-fig figcaption{margin-top:var(--space-4);font-size:var(--fs-small);line-height:1.4;color:var(--ink-dim);max-width:516px}
+.g-figs{display:flex;flex-wrap:wrap;gap:var(--space-8) var(--space-16)}
+.g-figs .g-fig{flex:0 0 260px}
+@media(max-width:719px){.g-figs{flex-direction:column}.g-figs .g-fig{flex:none}}
+:is(.g-qb,.g-step,.g-intro,.g-ajs)>:is(.g-fig,.g-figs){margin-top:var(--space-8)}
+
+/* The Ajustes del PC page: one section per option, in the chapter's reading column; the index links it in a box before the chapters */
+.g-ajs>h2{margin-top:var(--gap-section)}
+.g-ajs>h2+*{margin-top:var(--space-12)}
+.g-ajs>*+*{margin-top:var(--space-8)}
+.g-ajs{line-height:1.5}
+.g-ajs h3{font:var(--weight-strong) var(--fs-lead)/1.25 var(--font-body);margin-top:var(--space-16)}
+.g-ajs h4{font:var(--weight-strong) var(--fs-body)/1.3 var(--font-body);margin-top:var(--space-12)}
+.g-ajs :is(ul,ol){padding-left:var(--space-16)}
+.g-ajs li+li{margin-top:var(--space-4)}
+.g-ajs .g-tbl,.g-ajs blockquote{margin-top:var(--space-12)}
+
+/* GUIDEHID: the hidden items page (111 small sections, one entry per spot) and a chapter's list of its places */
+.g-hid .g-ajs>h2{margin-top:var(--space-32)}
+.g-hcap{font-size:var(--fs-small);color:var(--ink-dim)}
+.g-hent{padding-top:var(--space-12);margin-top:var(--space-12);border-top:1px solid var(--line-soft)}
+.g-hent>*+*{margin-top:var(--space-8)}
+.g-hid .g-hent:first-of-type{border-top:0;padding-top:0}
+.g-hidl{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-8)}
+.g-hidl a{display:inline-flex;align-items:center;min-height:44px;padding:var(--space-4) var(--space-12);border:1px solid var(--line-soft);border-radius:var(--radius-inner);font-size:var(--fs-small);color:var(--ink);text-decoration:none}
+.g-hidl a:hover{text-decoration:underline}

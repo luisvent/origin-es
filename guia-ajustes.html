@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Esta página cambió de dirección</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<noscript><meta http-equiv="refresh" content="0;url=guide-settings.html"></noscript>
+<script>(function () {
+  var m = {"aj-aleatorio":"randomizer","aj-aleatorio-a-medida":"custom-randomizer","aj-efectos-de-combate":"battle-effects","aj-ia-avanzada":"advanced-ai","aj-limite-de-nivel":"level-cap","aj-megas-y-jefes":"megas-and-bosses","aj-modo-dificil":"hard-mode","aj-mundo":"world","aj-mundo-a-medida":"custom-world","aj-personalizar-efectos":"customize-effects","aj-salir":"exit","aj-texto-instantaneo":"instant-text","aj-velocidad":"speed","guia":"guide"};
+  var h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch (x) {}
+  if (h && Object.prototype.hasOwnProperty.call(m, h)) h = m[h];
+  location.replace("guide-settings.html" + location.search + (h ? "#" + encodeURIComponent(h) : ""));
+})();</script></head>
+<body><p>Esta página ahora está en guide-settings.html.</p></body></html>
