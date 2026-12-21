@@ -29,7 +29,8 @@ const cache = new Map();
 const revision = new URL(document.currentScript.src).search;
 let catalog = [], state = {lines:{}}, page = 0, filter = 0, side = 0;
 let loading = true, offline = false, busy = false, generation = 0, request = 0, confirmed;
-let choiceLimit;
+let choiceLimit, ordered;
+const refresh = () => update({reorder:true});
 const norm = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const voted = id => state.lines[id]?.choice != null;
 const pct = (count, total) => Math.round(count * 100 / total);
@@ -129,7 +130,7 @@ function card(article, line, data) {
   } else if (denied.has(id)) {
     actions.textContent = 'Ya se registró un voto para esta línea desde tu red.';
   } else if (upgrading) {
-    actions.append(node('span', '', 'Estamos activando las nueve opciones. Podrás votar en esta línea en breve.'), button('retry', 'Actualizar', () => update()));
+    actions.append(node('span', '', 'Estamos activando las nueve opciones. Podrás votar en esta línea en breve.'), button('retry', 'Actualizar', refresh));
   } else if (!locked) {
     const submit = button('submit', busy ? 'Enviando…' : 'Votar', () => cast(id, choice));
     submit.disabled = choice == null || busy;
@@ -142,11 +143,12 @@ function notice(text) {
   $('#message').textContent = text;
 }
 function render() {
+  if (loading) return;
   const serial = ++generation;
   const query = norm($('#search').value).replace(/^#/, '');
   const numeric = /^\d+$/.test(query);
   const shown = [];
-  for (const line of catalog) {
+  for (const line of ordered ?? catalog) {
     if (filter && (filter === 2) !== voted(line[0]) && line[0] !== confirmed) continue;
     const index = line[2].findIndex(([d,n,a]) => numeric ? d === Number(query) : norm(n + ' ' + a).includes(query));
     if (index >= 0) shown.push([line, index]);
@@ -193,18 +195,20 @@ function render() {
   }
 }
 let observer;
-async function supportedChoices(next) {
-  if (choiceLimit === 9) return 9;
-  const rows = Object.values(next.lines);
-  if (!rows.length) return 9;
-  const own = rows.find(item => item.counts);
-  if (own) return own.counts.length;
+async function publicTally() {
   const res = await fetch(api, {cache:'no-store', signal:AbortSignal.timeout(12000)});
   if (!res.ok) throw Error();
   const tally = await res.json();
-  return Object.values(tally.lines)[0]?.counts.length ?? 9;
+  return tally.lines;
 }
-async function update(vote) {
+function leastVotedFirst(tally) {
+  const totals = new Map();
+  for (const [id, item] of Object.entries(tally)) {
+    totals.set(id, item.counts.reduce((a,b) => a+b, 0));
+  }
+  return catalog.slice().sort(([a], [b]) => (totals.get(a) ?? 0) - (totals.get(b) ?? 0));
+}
+async function update({vote, reorder = false} = {}) {
   const serial = ++request;
   const headers = voter ? {'X-Voter-ID':voter} : {};
   const options = {headers, cache:'no-store', signal:AbortSignal.timeout(12000)};
@@ -214,19 +218,22 @@ async function update(vote) {
     headers['Content-Type'] = 'application/json';
   }
   try {
-    const res = await fetch(api, options);
+    const [res, tally] = await Promise.all([
+      fetch(api, options),
+      voter && (reorder || choiceLimit !== 9) ? publicTally() : null
+    ]);
     const next = await res.json();
     if (serial !== request) return;
     if (!res.ok && res.status !== 409) throw Error();
     if (!next.lines) throw Error();
-    const limit = await supportedChoices(next);
-    if (serial !== request) return;
-    choiceLimit = limit;
+    const counts = tally ?? next.lines;
+    choiceLimit = Object.values(counts)[0]?.counts?.length ?? 9;
     if (next.version === 1) {
       for (const item of Object.values(next.lines)) {
         item.percent = pct(item.counts[item.winner], item.counts.reduce((a,b) => a+b));
       }
     }
+    if (reorder) ordered = leastVotedFirst(counts);
     state = next;
     if (vote) {
       pending.delete(vote.line);
@@ -237,10 +244,12 @@ async function update(vote) {
     notice(!voter ? 'Permite las cookies o el almacenamiento local para votar.' : '');
   } catch {
     if (serial !== request) return;
+    if (reorder) ordered = null;
     offline = true;
     notice(vote ? 'No pudimos confirmar tu voto. Actualiza para comprobarlo.' : 'Sin conexión con la votación. Los resultados pueden estar desactualizados.');
-    $('#message').append(' ', button('retry', 'Actualizar', () => update()));
+    $('#message').append(' ', button('retry', 'Actualizar', refresh));
   }
+  $('#order').hidden = !ordered;
   loading = false;
   busy = false;
   render();
@@ -251,7 +260,7 @@ async function cast(line, choice) {
   for (const b of document.querySelectorAll('article .submit,.choice')) b.disabled = true;
   const target = $('#' + line);
   target.querySelector('.submit').textContent = 'Enviando…';
-  await update({line, choice});
+  await update({vote:{line, choice}});
   if (offline) $('#message').scrollIntoView({block:'center'});
 }
 function go(index) {
@@ -277,7 +286,6 @@ bind('filter', i => { filter = i; confirmed = null; page = 0; });
 bind('side', i => { side = i; });
 get('catalogo.json').then(lines => {
   catalog = lines;
-  render();
-  update();
+  refresh();
   setInterval(() => {if (!document.hidden && !busy) update();}, 90000);
 }).catch(() => notice('No pudimos cargar el catálogo. Recarga la página para volver a intentarlo.'));
