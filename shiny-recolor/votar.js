@@ -166,10 +166,10 @@ async function readPNG(file, art, source) {
   });
 }
 function edit([id, , members], data, base) {
-  const dialog = $('#editor'), species = $('#species'), source = $('#source').children;
-  const templates = base.map((member,i) => [0,1].map(b => template(data, member, i, b)));
-  const initial = (i, b) => ({base:b, colors:templates[i][b].source.map(v => v ?? 0)});
-  const palettes = base.map((_,i) => initial(i, 0));
+  const dialog = $('#editor'), species = $('#species');
+  const templates = base.map((member,i) => template(data, member, i, 1));
+  const initial = i => ({base:1, colors:templates[i].source.map(v => v ?? 0)});
+  const palettes = base.map((_,i) => initial(i));
   const history = base.map(() => []);
   let current = 0, waiting = false;
   const feedback = text => { $('#feedback').textContent = text; };
@@ -183,23 +183,22 @@ function edit([id, , members], data, base) {
     if (stack.length >= 50) stack.shift();
     stack.push(palettes[current]);
   }
-  function preview() {
-    const {base:b, colors} = palettes[current];
-    const t = templates[current][b];
-    const views = ['Frente','Dorso'].map((title, rear) => {
-      const view = node('div', '');
-      view.append(draw(data, recolored(t, colors, rear), true), node('span', '', title));
+  function views(art) {
+    return ['Frente','Dorso'].map((title, rear) => {
+      const view = node('div', 'pose');
+      view.append(draw(data, art(rear), true), node('span', '', title));
       return view;
     });
-    $('#preview').replaceChildren(...views);
+  }
+  function preview() {
+    $('#custom').replaceChildren(...views(rear => recolored(templates[current], palettes[current].colors, rear)));
     $('#undo').disabled = !history[current].length;
-    $('#publish').disabled = !palettes.some(({base:b,colors},i) =>
-      colors.some((c,j) => c !== (templates[i][b].source[j] ?? 0)));
+    $('#publish').disabled = !palettes.some(({colors},i) =>
+      colors.some((c,j) => c !== (templates[i].source[j] ?? 0)));
   }
   function paint() {
     feedback('');
-    const {base:b, colors} = palettes[current], t = templates[current][b];
-    for (let i = 0; i < 2; i++) source[i].setAttribute('aria-pressed', i === b);
+    const {colors} = palettes[current], t = templates[current];
     const swatches = $('#swatches');
     swatches.replaceChildren();
     $('#hex').textContent = '';
@@ -215,7 +214,7 @@ function edit([id, , members], data, base) {
         if (color === palettes[current].colors[i]) return;
         if (!editing) remember();
         editing = true;
-        palettes[current] = {base:b, colors:palettes[current].colors.map((v,j) => t.source[j] === c ? color : v)};
+        palettes[current] = {base:1, colors:palettes[current].colors.map((v,j) => t.source[j] === c ? color : v)};
         $('#hex').textContent = hex(color).toUpperCase();
         feedback('');
         preview();
@@ -227,23 +226,17 @@ function edit([id, , members], data, base) {
       };
       swatches.append(swatch);
     });
-    const normal = templates[current][0];
-    $('#template').href = draw(data, [normal.sprite, [0,...normal.source]]).toDataURL();
-    $('#template').download = `${members[base[current]][1]}-normal.png`;
+    $('#reference').replaceChildren(...views(rear => data.drawings[base[current]][rear][0]));
+    $('#template').href = $('#reference canvas').toDataURL();
+    $('#template').download = `${members[base[current]][1]}-variocolor.png`;
     preview();
   }
   species.replaceChildren(...base.map((m,i) => new Option(`${i+1}/${base.length} · ${members[m][1]}`, i)));
   species.onchange = () => { current = species.selectedIndex; paint(); };
-  for (let i = 0; i < 2; i++) source[i].onclick = () => {
-    if (palettes[current].base === i) return;
-    remember();
-    palettes[current] = initial(current, i);
-    paint();
-  };
   $('#undo').onclick = () => { palettes[current] = history[current].pop(); paint(); };
   $('#reset').onclick = () => {
     remember();
-    palettes[current] = initial(current, palettes[current].base);
+    palettes[current] = initial(current);
     paint();
   };
   $('#import').onclick = () => $('#png').click();
@@ -251,12 +244,12 @@ function edit([id, , members], data, base) {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    const normal = templates[current][0];
+    const t = templates[current];
     wait(true);
     try {
-      const colors = await readPNG(file, data.art[normal.sprite], normal.source);
+      const colors = await readPNG(file, data.art[t.sprite], t.source);
       remember();
-      palettes[current] = {base:0, colors};
+      palettes[current] = {base:1, colors};
       paint();
     } catch (error) {
       feedback(error.message);
@@ -307,7 +300,37 @@ function edit([id, , members], data, base) {
   dialog.showModal();
 }
 const link = new URLSearchParams(location.search);
-let spotlight = link.has('line') ? {line:link.get('line'), choice:Number(link.get('choice'))} : null;
+const linkedLine = link.get('line'), linkedChoice = Number(link.get('choice'));
+let spotlight = linkedLine ? {line:linkedLine, choice:linkedChoice} : null;
+let toastTimer;
+function toast(text) {
+  clearTimeout(toastTimer);
+  $('#toast').textContent = text;
+  toastTimer = setTimeout(() => { $('#toast').textContent = ''; }, 2300);
+}
+function shareButton(id, title, choice) {
+  const url = new URL('./', location.href);
+  url.searchParams.set('line', id);
+  if (choice != null) url.searchParams.set('choice', choice);
+  const share = button('share', 'Copiar enlace', async () => {
+    if (navigator.share && matchMedia('(pointer: coarse), (max-width: 680px)').matches) {
+      try {
+        await navigator.share({title, url:url.href});
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url.href);
+      toast('Enlace copiado');
+    } catch {
+      prompt('Copia este enlace:', url.href);
+    }
+  });
+  share.setAttribute('aria-label', 'Copiar enlace: ' + title);
+  return share;
+}
 function card(article, line, data) {
   const [id, , members] = line;
   const info = state.lines[id], winner = info?.winner ?? 0;
@@ -327,11 +350,14 @@ function card(article, line, data) {
   leader.innerHTML = '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M0 2h2v2h2v2h2V4h2V2h1V0h2v2h1v2h2v2h2V4h2V2h2v4h-1v3h-1v3H2V9H1V6H0zm2 12h16v2H2z"/></svg>';
   leader.append(loading ? 'Consultando votos…' : info ? `Va ganando: ${names[winner] ?? `Diseño ${winner}`} · ${info.percent} %` : offline ? 'Resultados no disponibles' : 'Oficial · 0 % · Sin votos');
   head.append(title, leader);
-  if (voter && state.recolors && !offline && data.normal) {
-    const create = button('create', 'Crear mi recolor', () => edit(line, data, base));
+  const tools = node('div', 'line-tools');
+  if (voter && state.recolors && !offline) {
+    const create = button('create', 'Crear mi variocolor', () => edit(line, data, base));
     create.disabled = busy;
-    head.append(create);
+    tools.append(create);
   }
+  tools.append(shareButton(id, title.textContent));
+  head.append(tools);
   const grid = node('div', 'choices');
   grid.style.setProperty('--columns', Math.min(3, base.length));
   const total = info?.counts?.reduce((a,b) => a+b);
@@ -353,6 +379,7 @@ function card(article, line, data) {
     if (design) {
       option.classList.add('community');
       option.dataset.choice = i;
+      if (id === linkedLine && linkedChoice === i) option.classList.add('highlight');
     } else if (i >= 6) option.append(node('span', 'new', 'Nuevo'));
     if (voted(id)) {
       const count = info.counts[i] ?? 0, percent = pct(count, total);
@@ -363,7 +390,11 @@ function card(article, line, data) {
       bar.append(fill);
       option.append(result, bar);
     } else if (!locked) option.append(node('span','radio'));
-    grid.append(option);
+    if (design) {
+      const item = node('div', 'community-card');
+      item.append(option, shareButton(id, `${members[0][1]} · ${label}`, i));
+      grid.append(item);
+    } else grid.append(option);
   });
   const actions = node('div', 'actions');
   if (voted(id)) {
@@ -378,13 +409,14 @@ function card(article, line, data) {
     actions.append(node('span', '', choice == null ? 'Elige un diseño para toda la línea.' : `Tu elección: ${names[choice]} · No podrás cambiarla.`), submit);
   }
   article.replaceChildren(head, grid);
+  article.classList.toggle('linked', id === linkedLine);
   if (actions.childNodes.length) article.append(actions);
   if (spotlight?.line === id) {
     const target = grid.querySelector(`[data-choice="${spotlight.choice}"]`);
     if (target) {
       target.classList.add('highlight');
       target.scrollIntoView({block:'center'});
-    }
+    } else article.scrollIntoView({block:'start'});
     spotlight = null;
   }
 }
@@ -401,6 +433,10 @@ function render() {
     if (filter && (filter === 2) !== voted(line[0]) && line[0] !== confirmed) continue;
     const index = line[2].findIndex(([d,n,a]) => numeric ? d === Number(query) : norm(n + ' ' + a).includes(query));
     if (index >= 0) shown.push([line, index]);
+  }
+  if (linkedLine && !query && !filter) {
+    const index = shown.findIndex(([line]) => line[0] === linkedLine);
+    if (index > 0) shown.unshift(...shown.splice(index, 1));
   }
   const n = catalog.filter(([id]) => voted(id)).length;
   $('#count').textContent = `${n} de ${catalog.length}`;
@@ -542,8 +578,9 @@ bind('filter', i => { filter = i; confirmed = null; page = 0; });
 bind('side', i => { side = i; });
 get('catalogo.json').then(lines => {
   catalog = lines;
-  const linked = catalog.find(l => l[0] === spotlight?.line);
-  if (linked) $('#search').value = linked[2][0][0];
+  if (catalog.some(l => l[0] === linkedLine)) {
+    $('#order').textContent = 'Después de la línea compartida aparecen las que tienen menos votos.';
+  }
   refresh();
   setInterval(() => {if (!document.hidden && !busy) update();}, 90000);
 }).catch(() => notice('No pudimos cargar el catálogo. Recarga la página para volver a intentarlo.'));
