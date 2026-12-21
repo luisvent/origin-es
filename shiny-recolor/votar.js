@@ -34,6 +34,7 @@ let choiceLimit, ordered, ranked = false;
 const refresh = () => update({reorder:true});
 const norm = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const voted = id => state.lines[id]?.choice != null;
+const final = id => voted(id) && !state.change;
 const pct = (count, total) => Math.round(count * 100 / total);
 function node(tag, cls, text) {
   const element = document.createElement(tag);
@@ -358,12 +359,13 @@ function card(article, line, data) {
   const designs = state.recolors?.[id] ?? [];
   const names = data.names.slice();
   for (const design of designs) names[design.choice] = communityLabel(design);
-  if (!names[pending.get(id)]) pending.delete(id);
-  const choice = info?.choice ?? pending.get(id);
+  const retired = state.retired?.[id] ?? [];
+  if (!names[pending.get(id)] || retired.includes(pending.get(id)) || pending.get(id) === info?.choice) pending.delete(id);
+  const choice = pending.get(id) ?? info?.choice;
   const base = members.map((_, i) => i).filter(i => members.findIndex(m => m[0] === members[i][0]) === i);
   const extras = members.map((_, i) => i).filter(i => !base.includes(i));
   const upgrading = !loading && !offline && data.names.length > choiceLimit;
-  const locked = voted(id) || loading || offline || denied.has(id) || !voter || upgrading;
+  const locked = final(id) || loading || offline || denied.has(id) || !voter || upgrading;
   const head = node('div', 'head');
   const number = members[0][0];
   const title = node('h2', '', base.map(i => members[i][1]).join(' · '));
@@ -388,6 +390,7 @@ function card(article, line, data) {
   }
   const total = info?.counts?.reduce((a,b) => a+b);
   names.forEach((label, i) => {
+    if (retired.includes(i)) return;
     const option = button('choice' + (choice === i ? ' selected' : ''), null, () => {
       pending.set(id, i);
       card(article, line, data);
@@ -404,11 +407,10 @@ function card(article, line, data) {
     option.append(box);
     if (extras.length) option.append(formRow(data, members, extras, design ? 0 : i, !!design));
     option.append(node('span', 'label', label));
-    if (design) {
-      option.classList.add('community');
-      option.dataset.choice = i;
-      if (id === linkedLine && linkedChoice === i) option.classList.add('highlight');
-    } else if (i >= 6) option.append(node('span', 'new', 'Nuevo'));
+    option.dataset.choice = i;
+    if (link.has('choice') && id === linkedLine && linkedChoice === i) option.classList.add('highlight');
+    if (design) option.classList.add('community');
+    else if (i >= 6) option.append(node('span', 'new', 'Nuevo'));
     if (voted(id)) {
       const count = info.counts[i] ?? 0, percent = pct(count, total);
       const result = node('span', 'answer');
@@ -426,7 +428,12 @@ function card(article, line, data) {
   });
   const actions = node('div', 'actions');
   if (voted(id)) {
-    actions.append(node('span', 'voted', '✓ Tu voto: ' + (names[choice] ?? `Diseño ${choice}`)), node('span', '', total === 1 ? '1 voto en total' : `${total} votos en total`));
+    actions.append(node('span', 'voted', '✓ Tu voto: ' + (names[info.choice] ?? `Diseño ${info.choice}`)), node('span', '', total === 1 ? '1 voto en total' : `${total} votos en total`));
+    if (pending.has(id) && !locked) {
+      const change = button('submit', busy ? 'Enviando…' : 'Cambiar voto', () => cast(id, choice));
+      change.disabled = busy;
+      actions.append(node('span', '', `Nueva elección: ${names[choice]}`), change);
+    } else if (!locked) actions.append(node('span', '', 'Elige otro diseño para cambiar tu voto.'));
   } else if (denied.has(id)) {
     actions.textContent = 'Ya se registró un voto para esta línea desde tu red.';
   } else if (upgrading) {
@@ -434,7 +441,7 @@ function card(article, line, data) {
   } else if (!locked) {
     const submit = button('submit', busy ? 'Enviando…' : 'Votar', () => cast(id, choice));
     submit.disabled = choice == null || busy;
-    actions.append(node('span', '', choice == null ? 'Elige un diseño para toda la línea.' : `Tu elección: ${names[choice]} · No podrás cambiarla.`), submit);
+    actions.append(node('span', '', choice == null ? 'Elige un diseño para toda la línea.' : `Tu elección: ${names[choice]} · ${state.change ? 'Podrás cambiarla después.' : 'No podrás cambiarla.'}`), submit);
   }
   article.replaceChildren(head, grid);
   article.classList.toggle('linked', id === linkedLine);
@@ -540,7 +547,7 @@ async function update({vote, reorder = false} = {}) {
     ]);
     const next = await res.json();
     if (serial !== request) return;
-    if (vote && res.status === 400 && vote.choice >= 9) {
+    if (vote && res.status === 400) {
       pending.delete(vote.line);
       await update();
       if (!offline) notice('Ese diseño ya no está disponible. Elige otro para votar.');
@@ -563,6 +570,8 @@ async function update({vote, reorder = false} = {}) {
     }
     state = next;
     $('#create-help').hidden = !next.recolors;
+    $('#change-help').hidden = !next.change;
+    $('#vote-rule').textContent = next.change ? 'Puedes cambiar tu voto.' : 'Tu voto es definitivo.';
     if (vote) {
       pending.delete(vote.line);
       if (!voted(vote.line)) denied.add(vote.line);
@@ -583,7 +592,7 @@ async function update({vote, reorder = false} = {}) {
   render();
 }
 async function cast(line, choice) {
-  if (busy || voted(line) || choice == null) return;
+  if (busy || final(line) || choice == null) return;
   busy = true;
   for (const b of document.querySelectorAll('article .submit,.choice,.create')) b.disabled = true;
   const target = $('#' + line);
