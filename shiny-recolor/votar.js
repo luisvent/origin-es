@@ -24,9 +24,9 @@ function identify() {
 
 const voter = identify();
 const pageSize = 12;
-const pending = new Map(), current = new Map(), expanded = new Set(), denied = new Set();
+const pending = new Map(), denied = new Set();
 const cache = new Map();
-let catalog = [], state = {open:false, lines:{}}, page = 0, filter = 0, side = 0;
+let catalog = [], state = {lines:{}}, page = 0, filter = 0, side = 0;
 let loading = true, offline = false, busy = false, generation = 0, request = 0, confirmed;
 const norm = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const voted = id => state.lines[id]?.choice != null;
@@ -58,14 +58,14 @@ function sprites(index) {
   }
   return cache.get(index);
 }
-function draw(data, member, choice, small) {
+function draw(data, member, choice) {
   const [sprite, palette] = data.drawings[member][side][choice];
   const [width, height, runs] = data.art[sprite];
   const canvas = node('canvas', '');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.width = width;
   canvas.height = height;
-  const scale = small ? 38 / Math.max(width, height, 45) : Math.min(2.6, 109 / Math.max(width, height));
+  const scale = Math.min(2.3, 100 / Math.max(width, height));
   canvas.style.width = Math.round(width * scale) + 'px';
   const context = canvas.getContext('2d');
   const image = context.createImageData(width, height);
@@ -81,57 +81,32 @@ function draw(data, member, choice, small) {
   context.putImageData(image, 0, 0);
   return canvas;
 }
-function card(article, line, data, match) {
+function card(article, line, data) {
   const [id, , members] = line;
   const info = state.lines[id], winner = info?.winner ?? 0;
   const choice = info?.choice ?? pending.get(id);
-  const selected = current.get(id) ?? match;
-  const locked = voted(id) || !state.open || denied.has(id) || !voter;
+  const base = members.map((_, i) => i).filter(i => members.findIndex(m => m[0] === members[i][0]) === i);
+  const locked = voted(id) || loading || offline || denied.has(id) || !voter;
   const head = node('div', 'head');
-  const [number, name] = members[selected];
-  const title = node('h2', '', name);
+  const number = members[0][0];
+  const title = node('h2', '', base.map(i => members[i][1]).join(' · '));
   title.prepend(node('span', 'number', '#' + String(number).padStart(4, '0')));
   const leader = node('div', 'winner');
   leader.innerHTML = '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M0 2h2v2h2v2h2V4h2V2h1V0h2v2h1v2h2v2h2V4h2V2h2v4h-1v3h-1v3H2V9H1V6H0zm2 12h16v2H2z"/></svg>';
-  leader.append(loading ? 'Consultando votos…' : info ? `${state.open || offline ? 'Va ganando' : 'Ganador'}: ${data.names[winner]} · ${info.percent} %` : 'Oficial · 0 % · Sin votos');
+  leader.append(loading ? 'Consultando votos…' : info ? `Va ganando: ${data.names[winner]} · ${info.percent} %` : offline ? 'Resultados no disponibles' : 'Oficial · 0 % · Sin votos');
   head.append(title, leader);
-  const strip = node('div', 'members');
-  const seen = new Set();
-  const other = [];
-  const refresh = selector => {
-    card(article, line, data, match);
-    article.querySelector(selector)?.focus({preventScroll:true});
-  };
-  members.forEach(([dex, label], i) => {
-    const extra = seen.has(dex);
-    seen.add(dex);
-    if (extra) other.push(i);
-    if (extra && selected !== i && !expanded.has(id)) return;
-    const member = button('member', label, () => {
-      current.set(id, i);
-      refresh('.member[aria-pressed=true]');
-    }, selected === i);
-    member.prepend(draw(data, i, winner, true));
-    strip.append(member);
-  });
-  if (other.length) {
-    const more = button('extra', expanded.has(id) ? 'Menos formas' : `+${other.length} ${other.length === 1 ? 'forma' : 'formas'}`, () => {
-      if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
-      refresh('.extra');
-    });
-    more.setAttribute('aria-expanded', expanded.has(id));
-    strip.append(more);
-  }
   const grid = node('div', 'choices');
+  grid.style.setProperty('--columns', Math.min(3, base.length));
   const total = info?.counts?.reduce((a,b) => a+b);
   data.names.forEach((label, i) => {
     const option = button('choice' + (choice === i ? ' selected' : ''), null, () => {
       pending.set(id, i);
-      refresh('.selected');
+      card(article, line, data);
+      article.querySelector('.selected').focus({preventScroll:true});
     }, choice === i);
     option.disabled = locked || busy;
     const box = node('span', 'drawing');
-    box.append(draw(data, selected, i, false));
+    for (const m of base) box.append(draw(data, m, i));
     option.append(box, node('span', 'label', label));
     if (voted(id)) {
       const count = info.counts[i], percent = pct(count, total);
@@ -154,7 +129,7 @@ function card(article, line, data, match) {
     submit.disabled = choice == null || busy;
     actions.append(node('span', '', choice == null ? 'Elige un diseño para toda la línea.' : `Tu elección: ${data.names[choice]} · No podrás cambiarla.`), submit);
   }
-  article.replaceChildren(head, strip, grid);
+  article.replaceChildren(head, grid);
   if (actions.childNodes.length) article.append(actions);
 }
 function notice(text) {
@@ -201,7 +176,7 @@ function render() {
         const data = await sprites(line[1]);
         if (serial !== generation) return;
         article.className = '';
-        card(article, line, data[line[0]], match);
+        card(article, line, data[line[0]]);
       } catch {
         article.replaceChildren(button('retry', 'Reintentar la carga de diseños', article.load));
       }
@@ -225,30 +200,24 @@ async function update(vote) {
     const res = await fetch(api, options);
     const next = await res.json();
     if (serial !== request) return;
-    if (res.status === 403 && next.error === 'closed') {
-      state.open = false;
-    } else if (res.ok || res.status === 409) {
-      state = next;
-      if (vote) {
-        pending.delete(vote.line);
-        if (!voted(vote.line)) denied.add(vote.line);
-        else if (filter === 1) confirmed = vote.line;
+    if (!res.ok && res.status !== 409) throw Error();
+    if (!next.lines) throw Error();
+    if (next.version === 1) {
+      for (const item of Object.values(next.lines)) {
+        item.percent = pct(item.counts[item.winner], item.counts.reduce((a,b) => a+b));
       }
-    } else throw Error();
+    }
+    state = next;
+    if (vote) {
+      pending.delete(vote.line);
+      if (!voted(vote.line)) denied.add(vote.line);
+      else if (filter === 1) confirmed = vote.line;
+    }
     offline = false;
-    notice(!state.open ? 'La votación está cerrada.' : !voter ? 'Permite las cookies o el almacenamiento local para votar.' : '');
+    notice(!voter ? 'Permite las cookies o el almacenamiento local para votar.' : '');
   } catch {
     if (serial !== request) return;
     offline = true;
-    state.open = false;
-    if (loading) {
-      try {
-        const {lines} = await get('votes.json');
-        for (const [id, {winner,counts}] of Object.entries(lines)) {
-          state.lines[id] = {winner, percent:pct(counts[winner], counts.reduce((a,b) => a+b))};
-        }
-      } catch {}
-    }
     notice(vote ? 'No pudimos confirmar tu voto. Actualiza para comprobarlo.' : 'Sin conexión con la votación. Los resultados pueden estar desactualizados.');
     $('#message').append(' ', button('retry', 'Actualizar', () => update()));
   }
@@ -283,7 +252,7 @@ $('#rules').onclick = () => $('dialog').showModal();
 $('#prev').onclick = () => go(page-1);
 $('#next').onclick = () => go(page+1);
 $('#page').onchange = e => go(Number(e.target.value));
-$('#search').oninput = () => { page = 0; confirmed = null; current.clear(); render(); };
+$('#search').oninput = () => { page = 0; confirmed = null; render(); };
 bind('filter', i => { filter = i; confirmed = null; page = 0; });
 bind('side', i => { side = i; });
 get('catalogo.json').then(lines => {
