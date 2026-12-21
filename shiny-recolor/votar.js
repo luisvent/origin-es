@@ -122,6 +122,14 @@ function recolored(t, colors, rear) {
   });
   return [t.back, palette];
 }
+const femaleForms = [678, 876, 916];
+function split(members) {
+  const base = members.map((_, i) => i).filter(i => members.findIndex(m => m[0] === members[i][0]) === i);
+  const females = members.map((_, i) => i).filter(i => base.some(b => members[i][0] === members[b][0] &&
+    (members[i][1] === members[b][1] + ' ♀' ||
+      femaleForms.includes(members[i][0]) && members[i][1] === members[b][1] + ' (forma 1)')));
+  return {base, females};
+}
 function communityLabel(design) {
   return `Comunidad ${design.choice - 8}` + (design.name ? ` · ${design.name}` : '');
 }
@@ -167,13 +175,26 @@ async function readPNG(file, art, source) {
     return snap([v >> 16, v >> 8 & 255, v & 255]);
   });
 }
-function edit([id, , members], data, base) {
+function edit([id, , members], data) {
+  const {base:males, females} = split(members);
+  const base = state.females ? [...males, ...females] : males;
+  const partner = base.map((m,i) => i < males.length ? -1 : males.findIndex(b => members[b][0] === members[m][0]));
+  const own = base.map(() => false);
   const dialog = $('#editor'), species = $('#species');
   const templates = base.map((member,i) => template(data, member, i, 1));
   const initial = i => ({base:1, colors:templates[i].source.map(v => v ?? 0)});
   const palettes = base.map((_,i) => initial(i));
   const history = base.map(() => []);
   let current = 0, waiting = false;
+  function follow() {
+    partner.forEach((p,i) => {
+      if (p < 0 || own[i]) return;
+      palettes[i] = {base:1, colors:templates[i].source.map(c => {
+        const slot = templates[p].source.indexOf(c);
+        return c == null ? 0 : slot < 0 ? c : palettes[p].colors[slot];
+      })};
+    });
+  }
   const feedback = text => { $('#feedback').textContent = text; };
   const wait = value => {
     waiting = value;
@@ -184,6 +205,7 @@ function edit([id, , members], data, base) {
     const stack = history[current];
     if (stack.length >= 50) stack.shift();
     stack.push(palettes[current]);
+    own[current] = true;
   }
   function views(art) {
     return ['Frente','Dorso'].map((title, rear) => {
@@ -193,6 +215,7 @@ function edit([id, , members], data, base) {
     });
   }
   function preview() {
+    follow();
     $('#custom').replaceChildren(...views(rear => recolored(templates[current], palettes[current].colors, rear)));
     $('#undo').disabled = !history[current].length;
     $('#publish').disabled = !palettes.some(({colors},i) =>
@@ -200,6 +223,8 @@ function edit([id, , members], data, base) {
   }
   function paint() {
     feedback('');
+    follow();
+    $('#female').hidden = partner[current] < 0;
     const {colors} = palettes[current], t = templates[current];
     const swatches = $('#swatches');
     swatches.replaceChildren();
@@ -230,12 +255,17 @@ function edit([id, , members], data, base) {
     });
     $('#reference').replaceChildren(...views(rear => data.drawings[base[current]][rear][0]));
     $('#template').href = $('#reference canvas').toDataURL();
-    $('#template').download = `${members[base[current]][1]}-variocolor.png`;
+    $('#template').download = `${label(current)}-variocolor.png`;
     preview();
   }
-  species.replaceChildren(...base.map((m,i) => new Option(`${i+1}/${base.length} · ${members[m][1]}`, i)));
+  const label = i => partner[i] < 0 ? members[base[i]][1] : members[males[partner[i]]][1] + ' ♀';
+  species.replaceChildren(...base.map((_,i) => new Option(`${i+1}/${base.length} · ${label(i)}`, i)));
   species.onchange = () => { current = species.selectedIndex; paint(); };
-  $('#undo').onclick = () => { palettes[current] = history[current].pop(); paint(); };
+  $('#undo').onclick = () => {
+    palettes[current] = history[current].pop();
+    own[current] = history[current].length > 0;
+    paint();
+  };
   $('#reset').onclick = () => {
     remember();
     palettes[current] = initial(current);
@@ -340,15 +370,16 @@ function formLabel(name) {
   if (name.includes(' (forma ')) return name.replace(/^.*\(forma (\d+)\)$/, 'Forma $1');
   return name.split(' ').at(-1);
 }
-function formRow(data, members, extras, choice, community) {
+function formRow(data, members, extras, choice, custom) {
   const row = node('span', 'forms');
-  if (community) row.append(node('span', 'official-note', 'Variocolor oficial'));
+  if (custom === null) row.append(node('span', 'official-note', 'Variocolor oficial'));
   for (const m of extras) {
     const name = members[m][1], item = node('span', 'form');
     item.title = name;
     item.setAttribute('role', 'img');
     item.setAttribute('aria-label', name);
-    item.append(draw(data, data.drawings[m][side][choice]), node('span', '', formLabel(name)));
+    const art = custom ? recolored(template(data, m, 0, 1), custom.get(m).colors, side) : data.drawings[m][side][choice];
+    item.append(draw(data, art), node('span', '', custom ? '♀' : formLabel(name)));
     row.append(item);
   }
   return row;
@@ -362,7 +393,7 @@ function card(article, line, data) {
   const retired = state.retired?.[id] ?? [];
   if (!names[pending.get(id)] || retired.includes(pending.get(id)) || pending.get(id) === info?.choice) pending.delete(id);
   const choice = pending.get(id) ?? info?.choice;
-  const base = members.map((_, i) => i).filter(i => members.findIndex(m => m[0] === members[i][0]) === i);
+  const {base, females} = split(members);
   const extras = members.map((_, i) => i).filter(i => !base.includes(i));
   const upgrading = !loading && !offline && data.names.length > choiceLimit;
   const locked = final(id) || loading || offline || denied.has(id) || !voter || upgrading;
@@ -376,7 +407,7 @@ function card(article, line, data) {
   head.append(title, leader);
   const tools = node('div', 'line-tools');
   if (voter && state.recolors && !offline) {
-    const create = button('create', 'Crear mi variocolor', () => edit(line, data, base));
+    const create = button('create', 'Crear mi variocolor', () => edit(line, data));
     create.disabled = busy;
     tools.append(create);
   }
@@ -405,7 +436,10 @@ function card(article, line, data) {
       box.append(draw(data, art));
     });
     option.append(box);
-    if (extras.length) option.append(formRow(data, members, extras, design ? 0 : i, !!design));
+    const custom = design && new Map(design.palettes.slice(base.length).map((p, k) => [females[k], p]));
+    if (custom?.size) option.append(formRow(data, members, females, 0, custom));
+    const rest = custom?.size ? extras.filter(m => !custom.has(m)) : extras;
+    if (rest.length) option.append(formRow(data, members, rest, design ? 0 : i, design ? null : undefined));
     option.append(node('span', 'label', label));
     option.dataset.choice = i;
     if (link.has('choice') && id === linkedLine && linkedChoice === i) option.classList.add('highlight');
@@ -571,6 +605,7 @@ async function update({vote, reorder = false} = {}) {
     state = next;
     $('#create-help').hidden = !next.recolors;
     $('#change-help').hidden = !next.change;
+    $('#female-help').hidden = !next.females;
     $('#vote-rule').textContent = next.change ? 'Puedes cambiar tu voto.' : 'Tu voto es definitivo.';
     if (vote) {
       pending.delete(vote.line);
