@@ -26,8 +26,10 @@ const voter = identify();
 const pageSize = 12;
 const pending = new Map(), denied = new Set();
 const cache = new Map();
+const revision = new URL(document.currentScript.src).search;
 let catalog = [], state = {lines:{}}, page = 0, filter = 0, side = 0;
 let loading = true, offline = false, busy = false, generation = 0, request = 0, confirmed;
+let choiceLimit;
 const norm = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const voted = id => state.lines[id]?.choice != null;
 const pct = (count, total) => Math.round(count * 100 / total);
@@ -44,7 +46,7 @@ function button(cls, label, action, pressed) {
   return b;
 }
 async function get(url) {
-  const res = await fetch(url, {signal:AbortSignal.timeout(15000)});
+  const res = await fetch(url + revision, {signal:AbortSignal.timeout(15000)});
   if (!res.ok) throw Error();
   return res.json();
 }
@@ -86,14 +88,15 @@ function card(article, line, data) {
   const info = state.lines[id], winner = info?.winner ?? 0;
   const choice = info?.choice ?? pending.get(id);
   const base = members.map((_, i) => i).filter(i => members.findIndex(m => m[0] === members[i][0]) === i);
-  const locked = voted(id) || loading || offline || denied.has(id) || !voter;
+  const upgrading = !loading && !offline && data.names.length > choiceLimit;
+  const locked = voted(id) || loading || offline || denied.has(id) || !voter || upgrading;
   const head = node('div', 'head');
   const number = members[0][0];
   const title = node('h2', '', base.map(i => members[i][1]).join(' · '));
   title.prepend(node('span', 'number', '#' + String(number).padStart(4, '0')));
   const leader = node('div', 'winner');
   leader.innerHTML = '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M0 2h2v2h2v2h2V4h2V2h1V0h2v2h1v2h2v2h2V4h2V2h2v4h-1v3h-1v3H2V9H1V6H0zm2 12h16v2H2z"/></svg>';
-  leader.append(loading ? 'Consultando votos…' : info ? `Va ganando: ${data.names[winner]} · ${info.percent} %` : offline ? 'Resultados no disponibles' : 'Oficial · 0 % · Sin votos');
+  leader.append(loading ? 'Consultando votos…' : info ? `Va ganando: ${data.names[winner] ?? `Diseño ${winner}`} · ${info.percent} %` : offline ? 'Resultados no disponibles' : 'Oficial · 0 % · Sin votos');
   head.append(title, leader);
   const grid = node('div', 'choices');
   grid.style.setProperty('--columns', Math.min(3, base.length));
@@ -108,8 +111,9 @@ function card(article, line, data) {
     const box = node('span', 'drawing');
     for (const m of base) box.append(draw(data, m, i));
     option.append(box, node('span', 'label', label));
+    if (i >= 6) option.append(node('span', 'new', 'Nuevo'));
     if (voted(id)) {
-      const count = info.counts[i], percent = pct(count, total);
+      const count = info.counts[i] ?? 0, percent = pct(count, total);
       const result = node('span', 'answer');
       result.append(node('span', '', count === 1 ? '1 voto' : `${count} votos`), node('b', '', percent + ' %'));
       const bar = node('span', 'bar'), fill = node('i', '');
@@ -121,9 +125,11 @@ function card(article, line, data) {
   });
   const actions = node('div', 'actions');
   if (voted(id)) {
-    actions.append(node('span', 'voted', '✓ Tu voto: ' + data.names[choice]), node('span', '', total === 1 ? '1 voto en total' : `${total} votos en total`));
+    actions.append(node('span', 'voted', '✓ Tu voto: ' + (data.names[choice] ?? `Diseño ${choice}`)), node('span', '', total === 1 ? '1 voto en total' : `${total} votos en total`));
   } else if (denied.has(id)) {
     actions.textContent = 'Ya se registró un voto para esta línea desde tu red.';
+  } else if (upgrading) {
+    actions.append(node('span', '', 'Estamos activando las nueve opciones. Podrás votar en esta línea en breve.'), button('retry', 'Actualizar', () => update()));
   } else if (!locked) {
     const submit = button('submit', busy ? 'Enviando…' : 'Votar', () => cast(id, choice));
     submit.disabled = choice == null || busy;
@@ -187,6 +193,17 @@ function render() {
   }
 }
 let observer;
+async function supportedChoices(next) {
+  if (choiceLimit === 9) return 9;
+  const rows = Object.values(next.lines);
+  if (!rows.length) return 9;
+  const own = rows.find(item => item.counts);
+  if (own) return own.counts.length;
+  const res = await fetch(api, {cache:'no-store', signal:AbortSignal.timeout(12000)});
+  if (!res.ok) throw Error();
+  const tally = await res.json();
+  return Object.values(tally.lines)[0]?.counts.length ?? 9;
+}
 async function update(vote) {
   const serial = ++request;
   const headers = voter ? {'X-Voter-ID':voter} : {};
@@ -202,6 +219,9 @@ async function update(vote) {
     if (serial !== request) return;
     if (!res.ok && res.status !== 409) throw Error();
     if (!next.lines) throw Error();
+    const limit = await supportedChoices(next);
+    if (serial !== request) return;
+    choiceLimit = limit;
     if (next.version === 1) {
       for (const item of Object.values(next.lines)) {
         item.percent = pct(item.counts[item.winner], item.counts.reduce((a,b) => a+b));
