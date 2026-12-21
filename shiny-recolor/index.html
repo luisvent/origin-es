@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vota por los variocolores · EX:Vent</title>
-  <meta name="description" content="Elige los colores de cada línea evolutiva de Pokémon Origin HeartGold EX:Vent. Compara el variocolor oficial con ocho propuestas.">
+  <meta name="description" content="Compara los diseños, crea tu propio variocolor y vota por los colores de cada línea evolutiva de Pokémon Origin HeartGold EX:Vent.">
   <link rel="icon" href="../favicon.png">
   <link rel="preload" href="../fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="votar.css?v=4">
-  <script src="votar.js?v=r4-orden" defer></script>
+  <link rel="stylesheet" href="votar.css?v=5">
+  <script src="votar.js?v=r5-comunidad" defer></script>
 </head>
 <body>
   <header><div class="wrap">
@@ -43,8 +43,47 @@
       <p>El botón <b>Votar</b> confirma tu elección para todas las formas y evoluciones. Después verás cuántos votos recibió cada diseño.</p>
       <p>Sin votos se muestra el oficial. En un empate gana el primero que alcanzó esa cantidad de votos. El equipo tendrá en cuenta el resultado al elegir los colores del juego.</p>
       <p>Solo se admite un voto por línea desde cada navegador y cada dirección IP. Otra persona en tu red podría haber votado ya.</p>
-      <p>Guardamos un identificador aleatorio en una cookie y en el almacenamiento local. El servidor guarda tu IP y el identificador en privado para evitar votos repetidos. Solo publicamos los recuentos.</p>
+      <p id="create-help" hidden>Usa <b>Crear mi recolor</b> para cambiar colores o importar un PNG por Pokémon. Publicar el diseño no cuenta como voto. Los demás podrán elegirlo en cuanto lo publiques.</p>
+      <p>Guardamos un identificador aleatorio en una cookie y en el almacenamiento local. El servidor guarda tu IP y el identificador en privado para evitar votos repetidos y limitar las publicaciones. No publicamos esos datos.</p>
       <form method="dialog"><button class="submit">Entendido</button></form>
+    </dialog>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <div class="editor-title">
+        <h2 id="editor-title">Crear mi recolor</h2>
+        <button id="close-editor" aria-label="Cerrar editor">×</button>
+      </div>
+      <div class="editor-tools">
+        <select id="species" aria-label="Pokémon de la línea"></select>
+        <div class="switch" id="source" role="group" aria-label="Paleta inicial">
+          <button>Normal</button><button>Oficial</button>
+        </div>
+      </div>
+      <div class="workbench">
+        <div class="art-panel">
+          <div id="preview"></div>
+          <div class="files">
+            <a id="template">Descargar plantilla</a>
+            <button id="import">Subir PNG</button>
+            <input id="png" type="file" accept="image/png" hidden>
+          </div>
+        </div>
+        <div class="palette">
+          <p>Elige un color para cambiarlo.</p>
+          <div id="swatches" role="group" aria-label="Colores del Pokémon"></div>
+          <div class="adjust">
+            <span id="hex"></span>
+            <button id="undo">Deshacer</button>
+            <button id="reset">Restablecer</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Los colores se ajustan a los del juego. Para subir un PNG, cambia solo los colores de la plantilla normal.</p>
+      <div id="feedback" role="status"></div>
+      <div class="publication">
+        <input id="design-name" type="text" maxlength="24" placeholder="Nombre del diseño (opcional)" aria-label="Nombre del diseño (opcional)">
+        <button class="submit" id="publish">Publicar para votar</button>
+      </div>
+      <small>El diseño y su nombre serán públicos. Máximo 3 publicaciones por IP cada 24 horas.</small>
     </dialog>
     <noscript>Activa JavaScript para ver las propuestas y votar.</noscript>
     <div id="message" role="status"></div>
