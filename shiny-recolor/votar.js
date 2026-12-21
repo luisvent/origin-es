@@ -3,6 +3,7 @@ const $ = selector => document.querySelector(selector);
 const local = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 const api = (local ? 'http://127.0.0.1:8953' : 'https://ex-api.luisvent.com') + '/v1/votes';
 const key = 'exv_shiny_v1';
+const votedKey = 'exv_shiny_voted_v1';
 const valid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 function identify() {
   const cookie = () => document.cookie.split('; ').find(x => x.startsWith(key + '='))?.split('=')[1];
@@ -29,7 +30,7 @@ const cache = new Map();
 const revision = new URL(document.currentScript.src).search;
 let catalog = [], state = {lines:{}}, page = 0, filter = 0, side = 0;
 let loading = true, offline = false, busy = false, generation = 0, request = 0, confirmed;
-let choiceLimit, ordered;
+let choiceLimit, ordered, ranked = false;
 const refresh = () => update({reorder:true});
 const norm = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const voted = id => state.lines[id]?.choice != null;
@@ -513,12 +514,15 @@ async function publicTally() {
   const tally = await res.json();
   return tally.lines;
 }
-function leastVotedFirst(tally) {
+function knownVotes() {
+  try { return new Set(JSON.parse(localStorage.getItem(votedKey))); } catch { return new Set(); }
+}
+function unvotedFirst(tally, mine) {
   const totals = new Map();
   for (const [id, item] of Object.entries(tally)) {
     totals.set(id, item.counts.reduce((a,b) => a+b, 0));
   }
-  return catalog.slice().sort(([a], [b]) => (totals.get(a) ?? 0) - (totals.get(b) ?? 0));
+  return catalog.slice().sort(([a], [b]) => mine.has(a) - mine.has(b) || (totals.get(a) ?? 0) - (totals.get(b) ?? 0));
 }
 async function update({vote, reorder = false} = {}) {
   const serial = ++request;
@@ -551,7 +555,12 @@ async function update({vote, reorder = false} = {}) {
         item.percent = pct(item.counts[item.winner], item.counts.reduce((a,b) => a+b));
       }
     }
-    if (reorder) ordered = leastVotedFirst(counts);
+    const mine = new Set(Object.keys(next.lines).filter(id => next.lines[id].choice != null));
+    if (voter) try { localStorage.setItem(votedKey, JSON.stringify([...mine])); } catch {}
+    if (reorder) {
+      ordered = unvotedFirst(counts, mine);
+      ranked = true;
+    }
     state = next;
     $('#create-help').hidden = !next.recolors;
     if (vote) {
@@ -563,12 +572,12 @@ async function update({vote, reorder = false} = {}) {
     notice(!voter ? 'Permite las cookies o el almacenamiento local para votar.' : '');
   } catch {
     if (serial !== request) return;
-    if (reorder) ordered = null;
+    ordered ??= unvotedFirst({}, knownVotes());
     offline = true;
     notice(vote ? 'No pudimos confirmar tu voto. Actualiza para comprobarlo.' : 'Sin conexión con la votación. Los resultados pueden estar desactualizados.');
     $('#message').append(' ', button('retry', 'Actualizar', refresh));
   }
-  $('#order').hidden = !ordered;
+  $('#order').hidden = !ranked;
   loading = false;
   busy = false;
   render();
@@ -606,7 +615,7 @@ bind('side', i => { side = i; });
 get('catalogo.json').then(lines => {
   catalog = lines;
   if (catalog.some(l => l[0] === linkedLine)) {
-    $('#order').textContent = 'Después de la línea compartida aparecen las que tienen menos votos.';
+    $('#order').textContent = 'Después de la línea compartida aparecen las que no has votado, de menos a más votos.';
   }
   refresh();
   setInterval(() => {if (!document.hidden && !busy) update();}, 90000);
