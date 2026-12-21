@@ -100,6 +100,11 @@ canvas{image-rendering:pixelated;display:block}
 .choice:disabled{opacity:1;color:var(--ink)}
 .drawing{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 0;min-height:112px;margin:5px 4px}
 .drawing canvas{max-width:calc(100% / var(--columns));max-height:100px;object-fit:contain}
+.forms{container-type:inline-size;display:flex;flex-wrap:wrap;justify-content:center;row-gap:8px;margin:0 0 10px;padding-top:8px;border-top:1px solid var(--line);color:var(--dim);font-size:11px}
+.form{display:flex;align-items:center;flex-direction:column;justify-content:flex-end;gap:4px;flex:0 0 calc(100% / var(--forms));max-width:92px;min-width:0}
+.form canvas{max-width:96%;max-height:64px;object-fit:contain}
+@container(max-width:245px){.form{flex-basis:calc(100% / var(--small-forms))}}
+.official-note{width:100%;color:#07516b;font-size:12px}
 .choice .label{margin:auto 0 0;min-height:1.3em;display:grid;place-items:center}
 .new{position:absolute;top:5px;left:6px;color:var(--accent);font:600 12px/1 Rubik,sans-serif}
 .radio{position:absolute;top:8px;right:8px;width:16px;height:16px;border:2px solid var(--dim);border-radius:50%;background:white}
@@ -185,6 +190,9 @@ footer{text-align:center;color:var(--dim);font-size:14px;padding:28px 0}
   .choice{padding:6px 4px 8px;font-size:13px}
   .drawing{min-height:64px;margin:9px 0 4px}
   .drawing canvas{max-height:72px}
+  .forms{margin-bottom:7px;padding-top:5px;font-size:10px;row-gap:5px}
+  .form canvas{max-height:52px}
+  .official-note{font-size:11px}
   .radio{top:4px;right:4px;width:13px;height:13px}
   .answer{font-size:11px;flex-wrap:wrap}
   .actions{font-size:13px;margin-top:12px;gap:8px}

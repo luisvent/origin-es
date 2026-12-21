@@ -331,6 +331,26 @@ function shareButton(id, title, choice) {
   share.setAttribute('aria-label', 'Copiar enlace: ' + title);
   return share;
 }
+function formLabel(name) {
+  if (name.endsWith(' ♀')) return '♀';
+  if (name.startsWith('Mega-')) return name.replace(/^Mega-\S+/, 'Mega');
+  if (name.includes('Gigamax')) return name.slice(name.indexOf('Gigamax'));
+  if (name.includes(' (forma ')) return name.replace(/^.*\(forma (\d+)\)$/, 'Forma $1');
+  return name.split(' ').at(-1);
+}
+function formRow(data, members, extras, choice, community) {
+  const row = node('span', 'forms');
+  if (community) row.append(node('span', 'official-note', 'Variocolor oficial'));
+  for (const m of extras) {
+    const name = members[m][1], item = node('span', 'form');
+    item.title = name;
+    item.setAttribute('role', 'img');
+    item.setAttribute('aria-label', name);
+    item.append(draw(data, data.drawings[m][side][choice]), node('span', '', formLabel(name)));
+    row.append(item);
+  }
+  return row;
+}
 function card(article, line, data) {
   const [id, , members] = line;
   const info = state.lines[id], winner = info?.winner ?? 0;
@@ -340,6 +360,7 @@ function card(article, line, data) {
   if (!names[pending.get(id)]) pending.delete(id);
   const choice = info?.choice ?? pending.get(id);
   const base = members.map((_, i) => i).filter(i => members.findIndex(m => m[0] === members[i][0]) === i);
+  const extras = members.map((_, i) => i).filter(i => !base.includes(i));
   const upgrading = !loading && !offline && data.names.length > choiceLimit;
   const locked = voted(id) || loading || offline || denied.has(id) || !voter || upgrading;
   const head = node('div', 'head');
@@ -360,6 +381,10 @@ function card(article, line, data) {
   head.append(tools);
   const grid = node('div', 'choices');
   grid.style.setProperty('--columns', Math.min(3, base.length));
+  if (extras.length) {
+    grid.style.setProperty('--forms', Math.min(6, extras.length));
+    grid.style.setProperty('--small-forms', extras.length === 4 ? 2 : Math.min(3, extras.length));
+  }
   const total = info?.counts?.reduce((a,b) => a+b);
   names.forEach((label, i) => {
     const option = button('choice' + (choice === i ? ' selected' : ''), null, () => {
@@ -375,7 +400,9 @@ function card(article, line, data) {
       const art = custom ? recolored(template(data, m, index, custom.base), custom.colors, side) : data.drawings[m][side][i];
       box.append(draw(data, art));
     });
-    option.append(box, node('span', 'label', label));
+    option.append(box);
+    if (extras.length) option.append(formRow(data, members, extras, design ? 0 : i, !!design));
+    option.append(node('span', 'label', label));
     if (design) {
       option.classList.add('community');
       option.dataset.choice = i;
