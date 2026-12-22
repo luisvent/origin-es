@@ -336,8 +336,14 @@ function edit([id, , members], data) {
       }
       state = next;
       spotlight = {line:id, choice:next.published};
+      const counted = next.lines[id]?.choice === next.published;
+      if (counted) {
+        pending.delete(id);
+        confirmed = id;
+      } else if (next.autovote) denied.add(id);
       dialog.close();
-      notice('Tu diseño ya está publicado. Publicarlo no cuenta como voto.');
+      notice('Tu diseño ya está publicado. ' + (counted ? 'Es tu voto para esta línea.' :
+        next.autovote ? 'No se sumó tu voto: ya hay uno para esta línea desde tu red.' : 'Publicarlo no cuenta como voto.'));
       render();
     } catch {
       feedback('No pudimos confirmar la publicación. Comprueba tu conexión.');
@@ -629,6 +635,8 @@ async function update({vote, reorder = false} = {}) {
     $('#base-help').hidden = next.forms;
     $('#female-help').hidden = !next.females || next.forms;
     $('#forms-help').hidden = !next.forms;
+    $('#autovote-help').textContent = next.autovote ?
+      'Al publicar un diseño, votas por él. Si ya votaste en esa línea, tu voto cambia.' : 'Publicar el diseño no cuenta como voto.';
     $('#vote-rule').textContent = next.change ? 'Puedes cambiar tu voto.' : 'Tu voto es definitivo.';
     if (vote) {
       pending.delete(vote.line);
