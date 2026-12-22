@@ -107,20 +107,24 @@ function template(data, member, index, base) {
   const source = palette.slice(1).map((c,i) => slots.has(i+1) ? c : null);
   return {sprite, back:back[0], source, rear, shared};
 }
+function closest(source, color) {
+  const target = channels(color);
+  let slot, distance = Infinity;
+  source.forEach((c,i) => {
+    if (c == null) return;
+    const diff = channels(c).reduce((d,v,k) => d + (target[k]-v)**2, 0);
+    if (diff < distance) { slot = i; distance = diff; }
+  });
+  return {slot, distance};
+}
+function shift(source, colors, color) {
+  const {slot} = closest(source, color);
+  const old = channels(source[slot]), next = channels(colors[slot]);
+  return pack(channels(color).map((v,i) => Math.min(31, Math.max(0, v + next[i] - old[i]))));
+}
 function recolored(t, colors, rear) {
   if (!rear || t.shared) return [rear ? t.back : t.sprite, [0, ...colors]];
-  const palette = t.rear.map(color => {
-    const target = channels(color);
-    let nearest, distance = Infinity;
-    t.source.forEach((c,i) => {
-      if (c == null) return;
-      const diff = channels(c).reduce((d,v,k) => d + (target[k]-v)**2, 0);
-      if (diff < distance) { nearest = i; distance = diff; }
-    });
-    const old = channels(t.source[nearest]), next = channels(colors[nearest]);
-    return pack(target.map((v,i) => Math.min(31, Math.max(0, v + next[i] - old[i]))));
-  });
-  return [t.back, palette];
+  return [t.back, t.rear.map(color => shift(t.source, colors, color))];
 }
 const femaleForms = [678, 876, 916];
 function split(members) {
@@ -128,7 +132,8 @@ function split(members) {
   const females = members.map((_, i) => i).filter(i => base.some(b => members[i][0] === members[b][0] &&
     (members[i][1] === members[b][1] + ' ♀' ||
       femaleForms.includes(members[i][0]) && members[i][1] === members[b][1] + ' (forma 1)')));
-  return {base, females};
+  const others = members.map((_, i) => i).filter(i => !base.includes(i) && !females.includes(i));
+  return {base, females, others};
 }
 function communityLabel(design) {
   return `Comunidad ${design.choice - 8}` + (design.name ? ` · ${design.name}` : '');
@@ -176,23 +181,28 @@ async function readPNG(file, art, source) {
   });
 }
 function edit([id, , members], data) {
-  const {base:males, females} = split(members);
-  const base = state.females ? [...males, ...females] : males;
-  const partner = base.map((m,i) => i < males.length ? -1 : males.findIndex(b => members[b][0] === members[m][0]));
+  const {base:males, females, others} = split(members);
+  const base = [...males, ...(state.females ? females : []), ...(state.forms ? others : [])];
+  const root = base.map(m => males.findIndex(b => members[b][0] === members[m][0]));
+  const partner = base.map((m,i) => {
+    if (i < males.length) return -1;
+    const form = base.findIndex(b => members[b][1] + ' ♀' === members[m][1]);
+    return form < 0 ? root[i] : form;
+  });
   const own = base.map(() => false);
   const dialog = $('#editor'), species = $('#species');
   const templates = base.map((member,i) => template(data, member, i, 1));
   const initial = i => ({base:1, colors:templates[i].source.map(v => v ?? 0)});
   const palettes = base.map((_,i) => initial(i));
+  const follows = base.map((_,i) => templates[i].source.map(c =>
+    partner[i] >= 0 && c != null && closest(templates[partner[i]].source, c).distance <= 12));
   const history = base.map(() => []);
   let current = 0, waiting = false;
   function follow() {
     partner.forEach((p,i) => {
       if (p < 0 || own[i]) return;
-      palettes[i] = {base:1, colors:templates[i].source.map(c => {
-        const slot = templates[p].source.indexOf(c);
-        return c == null ? 0 : slot < 0 ? c : palettes[p].colors[slot];
-      })};
+      palettes[i] = {base:1, colors:templates[i].source.map((c,j) =>
+        follows[i][j] ? shift(templates[p].source, palettes[p].colors, c) : c ?? 0)};
     });
   }
   const feedback = text => { $('#feedback').textContent = text; };
@@ -224,7 +234,8 @@ function edit([id, , members], data) {
   function paint() {
     feedback('');
     follow();
-    $('#female').hidden = partner[current] < 0;
+    $('#follows').hidden = partner[current] < 0;
+    if (partner[current] >= 0) $('#follows').textContent = `Copia los colores que comparte con ${label(partner[current])} hasta que la edites.`;
     const {colors} = palettes[current], t = templates[current];
     const swatches = $('#swatches');
     swatches.replaceChildren();
@@ -258,9 +269,19 @@ function edit([id, , members], data) {
     $('#template').download = `${label(current)}-variocolor.png`;
     preview();
   }
-  const label = i => partner[i] < 0 ? members[base[i]][1] : members[males[partner[i]]][1] + ' ♀';
-  species.replaceChildren(...base.map((_,i) => new Option(`${i+1}/${base.length} · ${label(i)}`, i)));
-  species.onchange = () => { current = species.selectedIndex; paint(); };
+  const label = i => females.includes(base[i]) ? members[males[root[i]]][1] + ' ♀' : members[base[i]][1];
+  const order = base.map((_,i) => i).sort((a,b) => root[a] - root[b] || a - b);
+  species.replaceChildren(...order.map((i,n) => new Option(`${n+1}/${base.length} · ${label(i)}`, i)));
+  const show = n => {
+    species.selectedIndex = (n + order.length) % order.length;
+    current = order[species.selectedIndex];
+    paint();
+  };
+  species.onchange = () => show(species.selectedIndex);
+  for (const [id, step] of [['#previous-form', -1], ['#next-form', 1]]) {
+    $(id).hidden = order.length < 2;
+    $(id).onclick = () => show(species.selectedIndex + step);
+  }
   $('#undo').onclick = () => {
     palettes[current] = history[current].pop();
     own[current] = history[current].length > 0;
@@ -379,7 +400,7 @@ function formRow(data, members, extras, choice, custom) {
     item.setAttribute('role', 'img');
     item.setAttribute('aria-label', name);
     const art = custom ? recolored(template(data, m, 0, 1), custom.get(m).colors, side) : data.drawings[m][side][choice];
-    item.append(draw(data, art), node('span', '', custom ? '♀' : formLabel(name)));
+    item.append(draw(data, art), node('span', '', custom && split(members).females.includes(m) ? '♀' : formLabel(name)));
     row.append(item);
   }
   return row;
@@ -393,7 +414,7 @@ function card(article, line, data) {
   const retired = state.retired?.[id] ?? [];
   if (!names[pending.get(id)] || retired.includes(pending.get(id)) || pending.get(id) === info?.choice) pending.delete(id);
   const choice = pending.get(id) ?? info?.choice;
-  const {base, females} = split(members);
+  const {base, females, others} = split(members);
   const extras = members.map((_, i) => i).filter(i => !base.includes(i));
   const upgrading = !loading && !offline && data.names.length > choiceLimit;
   const locked = final(id) || loading || offline || denied.has(id) || !voter || upgrading;
@@ -436,8 +457,8 @@ function card(article, line, data) {
       box.append(draw(data, art));
     });
     option.append(box);
-    const custom = design && new Map(design.palettes.slice(base.length).map((p, k) => [females[k], p]));
-    if (custom?.size) option.append(formRow(data, members, females, 0, custom));
+    const custom = design && new Map(design.palettes.slice(base.length).map((p, k) => [[...females, ...others][k], p]));
+    if (custom?.size) option.append(formRow(data, members, extras.filter(m => custom.has(m)), 0, custom));
     const rest = custom?.size ? extras.filter(m => !custom.has(m)) : extras;
     if (rest.length) option.append(formRow(data, members, rest, design ? 0 : i, design ? null : undefined));
     option.append(node('span', 'label', label));
@@ -605,7 +626,9 @@ async function update({vote, reorder = false} = {}) {
     state = next;
     $('#create-help').hidden = !next.recolors;
     $('#change-help').hidden = !next.change;
-    $('#female-help').hidden = !next.females;
+    $('#base-help').hidden = next.forms;
+    $('#female-help').hidden = !next.females || next.forms;
+    $('#forms-help').hidden = !next.forms;
     $('#vote-rule').textContent = next.change ? 'Puedes cambiar tu voto.' : 'Tu voto es definitivo.';
     if (vote) {
       pending.delete(vote.line);
