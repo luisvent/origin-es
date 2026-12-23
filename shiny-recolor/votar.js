@@ -327,7 +327,7 @@ function edit([id, , members], data) {
       if (!res.ok) {
         feedback(({
           invalid_name:'Usa otro nombre de hasta 24 caracteres, con letras, números, espacios o guiones.',
-          upload_limit:'Ya publicaste 3 diseños en las últimas 24 horas. Inténtalo más tarde.',
+          upload_limit:'Ahora no se pueden publicar más diseños desde tu red. Inténtalo más tarde.',
           duplicate_recolor:'Este diseño ya está publicado. Prueba con otros colores.',
           unchanged:'Cambia al menos un color antes de publicar.',
           rate_limited:'Espera un momento antes de volver a publicar.'

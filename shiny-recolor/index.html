@@ -8,7 +8,7 @@
   <link rel="icon" href="../favicon.png">
   <link rel="preload" href="../fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="votar.css?v=8">
-  <script src="votar.js?v=r12-voto" defer></script>
+  <script src="votar.js?v=r13-sin-limite" defer></script>
 </head>
 <body>
   <header><div class="wrap">
@@ -45,7 +45,7 @@
       <p>Solo se admite un voto por línea desde cada navegador y cada dirección IP. Otra persona en tu red podría haber votado ya.</p>
       <p id="change-help" hidden>Puedes cambiar tu voto desde el mismo navegador. Elige otro diseño y pulsa <b>Cambiar voto</b>.</p>
       <p id="create-help" hidden>Usa <b>Crear mi variocolor</b> para cambiar colores o importar un PNG por Pokémon. <span id="base-help">Solo puedes editar la forma principal. Las demás formas conservan el variocolor oficial en los diseños de la comunidad.</span> <span id="female-help" hidden>Si la hembra tiene un dibujo distinto, también puedes elegir sus colores.</span><span id="forms-help" hidden>Puedes editar todas las formas de la línea: Mega, Gigamax, hembras y las demás. La forma que no cambies copia los colores que comparte con su Pokémon.</span> <span id="autovote-help"></span></p>
-      <p>Guardamos un identificador aleatorio en una cookie y en el almacenamiento local. El servidor guarda tu IP y el identificador en privado para evitar votos repetidos y limitar las publicaciones. No publicamos esos datos.</p>
+      <p>Guardamos un identificador aleatorio en una cookie y en el almacenamiento local. El servidor guarda tu IP y el identificador en privado para evitar votos repetidos. No publicamos esos datos.</p>
       <form method="dialog"><button class="submit">Entendido</button></form>
     </dialog>
     <dialog id="editor" aria-labelledby="editor-title">
@@ -87,7 +87,7 @@
         <input id="design-name" type="text" maxlength="24" placeholder="Nombre del diseño (opcional)" aria-label="Nombre del diseño (opcional)">
         <button class="submit" id="publish">Publicar para votar</button>
       </div>
-      <small>El diseño y su nombre serán públicos. Máximo 3 publicaciones por IP cada 24 horas.</small>
+      <small>El diseño y su nombre serán públicos.</small>
     </dialog>
     <noscript>Activa JavaScript para ver las propuestas y votar.</noscript>
     <div id="message" role="status"></div>
